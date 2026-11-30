@@ -128,7 +128,7 @@ def scenario(ctx: typer.Context) -> None:
 @app.command(context_settings={"allow_extra_args": True, "ignore_unknown_options": True,
                               "help_option_names": []})
 def incident(ctx: typer.Context) -> None:
-    """Import, redact, and replay production incident exports (use --help)."""
+    """Import, redact, replay, and compare captured incidents (use --help)."""
     from runledger.incidents.cli import main
 
     raise typer.Exit(main(ctx.args, prog="runledger incident"))

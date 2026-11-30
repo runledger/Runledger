@@ -27,6 +27,9 @@ FULL_SOURCE_FILES = ["pyproject.toml", "README.md", "LICENSE", "MANIFEST.in", "C
                      "examples/incidents/replay_agent.py", "examples/incidents/replay_example.py"]
 FULL_SOURCE_FILES += [
     "src/runledger/incidents/refund_example/production-example.json",
+    "examples/incident-compare/README.md",
+    "examples/incident-compare/before.json",
+    "examples/incident-compare/after.json",
     "examples/incident-to-fix/README.md",
     "examples/incident-to-fix/verify.py",
     "examples/openchatbi-handoff/README.md",

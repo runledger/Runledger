@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Compare two canonical incident exports with `runledger incident compare`. Check a named original failure against the candidate under the same recorded input and rules. The command writes a rule-by-rule HTML report, JSON summary, and JUnit result.
+
 ## [0.4.0] - 2026-11-29
 
 ### Added

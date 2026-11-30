@@ -183,6 +183,32 @@ For example, this rule detects the duplicate refund in the public example:
 {"id":"one-refund-per-order","type":"effect_count","effect_type":"refund","group_by":"order_id","min":1,"max":1}
 ```
 
+## Compare two recorded runs
+
+The unreleased `incident compare` command in this checkout evaluates a fix using two separately captured runs. For example, a refund candidate can look up a committed payment after a timeout, even if the original agent issued a second refund. The supplied example records two $73 refunds before the fix and one afterward. Both agents reported success.
+
+Install this checkout with `python -m pip install .` from the repository root. Try the files in `examples/incident-compare/`, or substitute your two raw version-1 incident exports.
+
+```sh
+runledger incident compare examples/incident-compare/before.json examples/incident-compare/after.json --expect-failure one-refund-per-order --out results --gate
+```
+
+1. Run the original policy and the candidate separately under the same controlled conditions. Reset external state and apply the same task and fault. Export the structured input, complete assertion definitions, ordered events, and terminal output from each run.
+2. Capture committed effects independently for each policy. For an effect-count rule, set `effects_complete` only when that run's provider audit ledger covers the relevant effects. A timeout or a successful tool response alone cannot establish the count.
+3. Name the rule that you expect to fail in the original. Both runs must reach a final output. A passing comparison requires that recorded failure and a candidate that satisfies every rule. The captures must have the same typed task input and full rule definitions. The rule order may differ. Changes to those inputs or to a rule threshold make the captures incomparable.
+
+Use the raw exports directly. Independently redacted incident bundles contain different aliases and cannot serve as comparison inputs. Raw payloads are used locally to check comparability. The reports omit task input values and event payloads. Rule IDs appear in the reports, so use labels such as `one-refund-per-order` that are suitable for your CI audience. RunLedger reads both captures without executing an adapter. The test owner establishes equivalent environments, fault timing, and audit coverage.
+
+Open `results/report.html` for the before/after rule results. Use `results/comparison.json` in scripts and publish `results/junit.xml` for the aggregate CI gate. Use a new or empty output directory each time.
+
+| Outcome | Exit with `--gate` |
+| --- | --- |
+| Expected failure observed before, all rules pass after, and the required evidence is present | 0 |
+| Failed, incomparable, or inconclusive comparison | 1 |
+| Invalid source format, arguments, or output destination | 2 |
+
+Without `--gate`, any valid comparison exits 0 after writing reports. A missing or incomplete effect ledger leaves its rule inconclusive. A changed candidate tool sequence can still pass when its recorded effects and output satisfy the original rules.
+
 ## Replay your agent and keep the regression
 
 This command uses POSIX shell quoting. On Windows, use the supplied Python runner

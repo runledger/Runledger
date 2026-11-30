@@ -4,7 +4,9 @@
   "sources": {
     "src/runledger/incidents/__init__.py": "e36a93c8596eeae08094d3a42c76b5c0217d7ade967df451c18c34879d88c13a",
     "src/runledger/incidents/artifacts.py": "ecb38fc1a15b628675a6e8ab360a4bca7cb9bf6e3471a711f1557d676e8e135b",
-    "src/runledger/incidents/cli.py": "9c829560641f78de7e6a2fc33ce1d4ee4da81d345f20e9e24d6a1f9a3bebcc3a",
+    "src/runledger/incidents/cli.py": "536d770eac8d1ec1fc8c4b48e9604f1d71e411a9e360ccf8743c66f29bbb956c",
+    "src/runledger/incidents/compare.py": "4d75b2669549ae3549e7442a405fdb6d1edba41e2466842bdfbf6eb1f95eab9b",
+    "src/runledger/incidents/comparison_report.py": "8ecc9afdc72044554fc6d41c0a0150263072a62add2ef7c2139ae358e798ca58",
     "src/runledger/incidents/importer.py": "bd76eb42ee653d43afb8216bd5c9124db62f5dc51f48ac5d7bc6be7ba39d5f40",
     "src/runledger/incidents/redaction.py": "67d4f75bb3a01ddea2b451198e0714525c96ee195f6d44dd35e722c50a0ac3a6",
     "src/runledger/incidents/replay.py": "091532a1b778c8257bb0095fa0742abc555796b942af169989904c37e333f48b",
@@ -12,12 +14,12 @@
     "src/runledger/incidents/verify_fix.py": "554d9b5d207d93176cc36dffac2c5b612084df924709a7e6d2275fa15b5a109c",
     "src/runledger/incidents/refund_example/production-example.json": "dbd62c80e307269a87b9f13a7a7339fc58dfa574b6051c2848384247ea722c23",
     "src/runledger/incidents/refund_example/replay_agent.py": "6396ccfea569dbd5ad2f28c6aa0f4ac9b3578cbd7dec3f66c07530aa53bdaa57",
-    "docs/production-incidents.md": "4949518ee27afc1f88a981d6337fe518993a38bd3afcf4bb5d586f8f8df99662"
+    "docs/production-incidents.md": "9ce70367563b33d2e75f9d2f4b7ebde1c8af95fa8d2669941aa531b45631ab91"
   },
   "files": {
-    "demo.json": "5118d5e008212650eeac8bf1b65710629d06587e422d4607ad1f20bc155b8ddf",
-    "redacted-incident.json": "6fbc7904c536bcf8574fd4e195a3d340ddfee4f0d6b3dfe72f8b0e2c47f22894",
+    "demo.json": "a21f1407e7327a30841b7deb40b8eeefb8ed3df7c7a336e5add6cbb64d6b315b",
+    "redacted-incident.json": "8cafcc1e0518b851892e2506622474f0dbc2c344afe379b5fea07987dcccd2d2",
     "production-example.json": "dbd62c80e307269a87b9f13a7a7339fc58dfa574b6051c2848384247ea722c23",
-    "README.md": "4949518ee27afc1f88a981d6337fe518993a38bd3afcf4bb5d586f8f8df99662"
+    "README.md": "9ce70367563b33d2e75f9d2f4b7ebde1c8af95fa8d2669941aa531b45631ab91"
   }
 }

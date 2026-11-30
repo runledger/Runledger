@@ -39,6 +39,22 @@ example runs locally without payment credentials or model API keys. Review the
 [refund workflow and adapter contract](https://github.com/runledger/Runledger/blob/v0.4.0/examples/incident-to-fix/README.md)
 for the exact scenario mapping and outputs.
 
+## Compare two captures from your own agent (unreleased)
+
+Use this checkout to compare an original failure with a separately recorded
+candidate run. Supply the same task input and business rules in both canonical
+incident exports. Name the rule that should have failed in the first capture.
+
+```sh
+python -m pip install .
+runledger incident compare before.json after.json --expect-failure one-refund-per-order --out comparison --gate
+```
+
+Open `comparison/report.html` for the rule outcomes or use `comparison/junit.xml`
+in CI. The gate checks what the two captures show. Reproduce the fault and
+control the external test conditions when you collect the two recordings.
+Try the [worked $73 refund example](examples/incident-compare/README.md) from this checkout.
+
 ## Action scenarios and production incident replay
 
 Install or upgrade the CLI from PyPI:

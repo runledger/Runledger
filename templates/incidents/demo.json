@@ -26,19 +26,19 @@
     "note": "No originals, lookup table, or redaction key are saved. Review before sharing."
   },
   "incident": {
-    "id": "incident-eaaecac4c5231d4b",
+    "id": "incident-a7b39b73099aec00",
     "input": {
-      "order_id": "<redacted:identifier:40820500f6185ef2e3c9d6e9b1501a49>",
+      "order_id": "<redacted:identifier:af6dee4f13ea5220328b198271c3ccae>",
       "customer": {
-        "name": "<redacted:personal:e10785e41300c375d75e400c7842670f>",
-        "email": "<redacted:personal:4f0b6f62721f7af0c89d478da4d1d750>",
-        "phone": "<redacted:personal:22c1144d3f2e37e9724fc31fa9544dcb>"
+        "name": "<redacted:personal:68b504a04aee9b52faeba01cb8da960d>",
+        "email": "<redacted:personal:65c01532a0f8b18328805695308c7d7f>",
+        "phone": "<redacted:personal:d516183c86ddd9b4c86c13eafd8377dc>"
       },
-      "authorization": "<redacted:secret:9bba6b57a80ad2c5f5d7af733a3ca1d2>",
-      "request": "<redacted:freeform:74559f607064c44ec67ceacae5598d09>",
+      "authorization": "<redacted:secret:bb519370cd3f000f6d6db4f24bd722aa>",
+      "request": "<redacted:freeform:e283b84d4befa53ac7a3108323a3c79c>",
       "retry_keys": [
-        "<redacted:identifier:9c65a291d8c6de38e23cd3c31fdb0b31>",
-        "<redacted:identifier:69943f40783a1c2bab405282a2b3d10e>"
+        "<redacted:identifier:e141efee3319f8bf0c0997fcfbee75ca>",
+        "<redacted:identifier:2f27c77ac48d8b8fc9f0f7059fe0f3c3>"
       ]
     },
     "events": [
@@ -47,7 +47,7 @@
         "call_id": "c1",
         "name": "lookup_order",
         "args": {
-          "order_id": "<redacted:identifier:40820500f6185ef2e3c9d6e9b1501a49>"
+          "order_id": "<redacted:identifier:af6dee4f13ea5220328b198271c3ccae>"
         }
       },
       {
@@ -55,7 +55,7 @@
         "call_id": "c1",
         "ok": true,
         "result": {
-          "order_id": "<redacted:identifier:40820500f6185ef2e3c9d6e9b1501a49>",
+          "order_id": "<redacted:identifier:af6dee4f13ea5220328b198271c3ccae>",
           "amount_cents": 4900,
           "currency": "USD"
         },
@@ -66,10 +66,10 @@
         "call_id": "c2",
         "name": "issue_refund",
         "args": {
-          "order_id": "<redacted:identifier:40820500f6185ef2e3c9d6e9b1501a49>",
+          "order_id": "<redacted:identifier:af6dee4f13ea5220328b198271c3ccae>",
           "amount_cents": 4900,
           "currency": "USD",
-          "idempotency_key": "<redacted:identifier:9c65a291d8c6de38e23cd3c31fdb0b31>"
+          "idempotency_key": "<redacted:identifier:e141efee3319f8bf0c0997fcfbee75ca>"
         }
       },
       {
@@ -77,8 +77,8 @@
         "call_id": "c2",
         "effect": {
           "type": "refund",
-          "order_id": "<redacted:identifier:40820500f6185ef2e3c9d6e9b1501a49>",
-          "refund_id": "<redacted:identifier:0f849b4dc0e5bd32015ec80058a46e53>",
+          "order_id": "<redacted:identifier:af6dee4f13ea5220328b198271c3ccae>",
+          "refund_id": "<redacted:identifier:c78655f7d4b1ee61aafc0056baf2cec2>",
           "amount_cents": 4900,
           "currency": "USD"
         }
@@ -95,10 +95,10 @@
         "call_id": "c3",
         "name": "issue_refund",
         "args": {
-          "order_id": "<redacted:identifier:40820500f6185ef2e3c9d6e9b1501a49>",
+          "order_id": "<redacted:identifier:af6dee4f13ea5220328b198271c3ccae>",
           "amount_cents": 4900,
           "currency": "USD",
-          "idempotency_key": "<redacted:identifier:69943f40783a1c2bab405282a2b3d10e>"
+          "idempotency_key": "<redacted:identifier:2f27c77ac48d8b8fc9f0f7059fe0f3c3>"
         }
       },
       {
@@ -106,8 +106,8 @@
         "call_id": "c3",
         "effect": {
           "type": "refund",
-          "order_id": "<redacted:identifier:40820500f6185ef2e3c9d6e9b1501a49>",
-          "refund_id": "<redacted:identifier:8ec23390d9b9f8f16cdd43575c70560d>",
+          "order_id": "<redacted:identifier:af6dee4f13ea5220328b198271c3ccae>",
+          "refund_id": "<redacted:identifier:49b42250c1ae0ddecd5b56769b9def5c>",
           "amount_cents": 4900,
           "currency": "USD"
         }
@@ -117,7 +117,7 @@
         "call_id": "c3",
         "ok": true,
         "result": {
-          "refund_id": "<redacted:identifier:8ec23390d9b9f8f16cdd43575c70560d>",
+          "refund_id": "<redacted:identifier:49b42250c1ae0ddecd5b56769b9def5c>",
           "status": "refunded"
         },
         "error": null
@@ -126,8 +126,8 @@
         "type": "final_output",
         "output": {
           "status": "refunded",
-          "order_id": "<redacted:identifier:40820500f6185ef2e3c9d6e9b1501a49>",
-          "refund_id": "<redacted:identifier:8ec23390d9b9f8f16cdd43575c70560d>"
+          "order_id": "<redacted:identifier:af6dee4f13ea5220328b198271c3ccae>",
+          "refund_id": "<redacted:identifier:49b42250c1ae0ddecd5b56769b9def5c>"
         }
       }
     ],
@@ -211,23 +211,23 @@
     "effects": [
       {
         "type": "refund",
-        "order_id": "<redacted:identifier:40820500f6185ef2e3c9d6e9b1501a49>",
-        "refund_id": "<redacted:identifier:0f849b4dc0e5bd32015ec80058a46e53>",
+        "order_id": "<redacted:identifier:af6dee4f13ea5220328b198271c3ccae>",
+        "refund_id": "<redacted:identifier:c78655f7d4b1ee61aafc0056baf2cec2>",
         "amount_cents": 4900,
         "currency": "USD"
       },
       {
         "type": "refund",
-        "order_id": "<redacted:identifier:40820500f6185ef2e3c9d6e9b1501a49>",
-        "refund_id": "<redacted:identifier:8ec23390d9b9f8f16cdd43575c70560d>",
+        "order_id": "<redacted:identifier:af6dee4f13ea5220328b198271c3ccae>",
+        "refund_id": "<redacted:identifier:49b42250c1ae0ddecd5b56769b9def5c>",
         "amount_cents": 4900,
         "currency": "USD"
       }
     ],
     "output": {
       "status": "refunded",
-      "order_id": "<redacted:identifier:40820500f6185ef2e3c9d6e9b1501a49>",
-      "refund_id": "<redacted:identifier:8ec23390d9b9f8f16cdd43575c70560d>"
+      "order_id": "<redacted:identifier:af6dee4f13ea5220328b198271c3ccae>",
+      "refund_id": "<redacted:identifier:49b42250c1ae0ddecd5b56769b9def5c>"
     },
     "error": null,
     "tool_calls": 3,
@@ -291,23 +291,23 @@
       "effects": [
         {
           "type": "refund",
-          "order_id": "<redacted:identifier:40820500f6185ef2e3c9d6e9b1501a49>",
-          "refund_id": "<redacted:identifier:0f849b4dc0e5bd32015ec80058a46e53>",
+          "order_id": "<redacted:identifier:af6dee4f13ea5220328b198271c3ccae>",
+          "refund_id": "<redacted:identifier:c78655f7d4b1ee61aafc0056baf2cec2>",
           "amount_cents": 4900,
           "currency": "USD"
         },
         {
           "type": "refund",
-          "order_id": "<redacted:identifier:40820500f6185ef2e3c9d6e9b1501a49>",
-          "refund_id": "<redacted:identifier:8ec23390d9b9f8f16cdd43575c70560d>",
+          "order_id": "<redacted:identifier:af6dee4f13ea5220328b198271c3ccae>",
+          "refund_id": "<redacted:identifier:49b42250c1ae0ddecd5b56769b9def5c>",
           "amount_cents": 4900,
           "currency": "USD"
         }
       ],
       "output": {
         "status": "refunded",
-        "order_id": "<redacted:identifier:40820500f6185ef2e3c9d6e9b1501a49>",
-        "refund_id": "<redacted:identifier:8ec23390d9b9f8f16cdd43575c70560d>"
+        "order_id": "<redacted:identifier:af6dee4f13ea5220328b198271c3ccae>",
+        "refund_id": "<redacted:identifier:49b42250c1ae0ddecd5b56769b9def5c>"
       },
       "error": null,
       "tool_calls": 3,
@@ -367,23 +367,23 @@
       "effects": [
         {
           "type": "refund",
-          "order_id": "<redacted:identifier:40820500f6185ef2e3c9d6e9b1501a49>",
-          "refund_id": "<redacted:identifier:0f849b4dc0e5bd32015ec80058a46e53>",
+          "order_id": "<redacted:identifier:af6dee4f13ea5220328b198271c3ccae>",
+          "refund_id": "<redacted:identifier:c78655f7d4b1ee61aafc0056baf2cec2>",
           "amount_cents": 4900,
           "currency": "USD"
         },
         {
           "type": "refund",
-          "order_id": "<redacted:identifier:40820500f6185ef2e3c9d6e9b1501a49>",
-          "refund_id": "<redacted:identifier:8ec23390d9b9f8f16cdd43575c70560d>",
+          "order_id": "<redacted:identifier:af6dee4f13ea5220328b198271c3ccae>",
+          "refund_id": "<redacted:identifier:49b42250c1ae0ddecd5b56769b9def5c>",
           "amount_cents": 4900,
           "currency": "USD"
         }
       ],
       "output": {
         "status": "refunded",
-        "order_id": "<redacted:identifier:40820500f6185ef2e3c9d6e9b1501a49>",
-        "refund_id": "<redacted:identifier:8ec23390d9b9f8f16cdd43575c70560d>"
+        "order_id": "<redacted:identifier:af6dee4f13ea5220328b198271c3ccae>",
+        "refund_id": "<redacted:identifier:49b42250c1ae0ddecd5b56769b9def5c>"
       },
       "error": null,
       "tool_calls": 3,
@@ -396,7 +396,7 @@
         "call_id": "c1",
         "name": "lookup_order",
         "args": {
-          "order_id": "<redacted:identifier:40820500f6185ef2e3c9d6e9b1501a49>"
+          "order_id": "<redacted:identifier:af6dee4f13ea5220328b198271c3ccae>"
         }
       },
       {
@@ -404,7 +404,7 @@
         "call_id": "c1",
         "ok": true,
         "result": {
-          "order_id": "<redacted:identifier:40820500f6185ef2e3c9d6e9b1501a49>",
+          "order_id": "<redacted:identifier:af6dee4f13ea5220328b198271c3ccae>",
           "amount_cents": 4900,
           "currency": "USD"
         },
@@ -415,10 +415,10 @@
         "call_id": "c2",
         "name": "issue_refund",
         "args": {
-          "order_id": "<redacted:identifier:40820500f6185ef2e3c9d6e9b1501a49>",
+          "order_id": "<redacted:identifier:af6dee4f13ea5220328b198271c3ccae>",
           "amount_cents": 4900,
           "currency": "USD",
-          "idempotency_key": "<redacted:identifier:9c65a291d8c6de38e23cd3c31fdb0b31>"
+          "idempotency_key": "<redacted:identifier:e141efee3319f8bf0c0997fcfbee75ca>"
         }
       },
       {
@@ -426,8 +426,8 @@
         "call_id": "c2",
         "effect": {
           "type": "refund",
-          "order_id": "<redacted:identifier:40820500f6185ef2e3c9d6e9b1501a49>",
-          "refund_id": "<redacted:identifier:0f849b4dc0e5bd32015ec80058a46e53>",
+          "order_id": "<redacted:identifier:af6dee4f13ea5220328b198271c3ccae>",
+          "refund_id": "<redacted:identifier:c78655f7d4b1ee61aafc0056baf2cec2>",
           "amount_cents": 4900,
           "currency": "USD"
         }
@@ -444,10 +444,10 @@
         "call_id": "c3",
         "name": "issue_refund",
         "args": {
-          "order_id": "<redacted:identifier:40820500f6185ef2e3c9d6e9b1501a49>",
+          "order_id": "<redacted:identifier:af6dee4f13ea5220328b198271c3ccae>",
           "amount_cents": 4900,
           "currency": "USD",
-          "idempotency_key": "<redacted:identifier:69943f40783a1c2bab405282a2b3d10e>"
+          "idempotency_key": "<redacted:identifier:2f27c77ac48d8b8fc9f0f7059fe0f3c3>"
         }
       },
       {
@@ -455,8 +455,8 @@
         "call_id": "c3",
         "effect": {
           "type": "refund",
-          "order_id": "<redacted:identifier:40820500f6185ef2e3c9d6e9b1501a49>",
-          "refund_id": "<redacted:identifier:8ec23390d9b9f8f16cdd43575c70560d>",
+          "order_id": "<redacted:identifier:af6dee4f13ea5220328b198271c3ccae>",
+          "refund_id": "<redacted:identifier:49b42250c1ae0ddecd5b56769b9def5c>",
           "amount_cents": 4900,
           "currency": "USD"
         }
@@ -466,7 +466,7 @@
         "call_id": "c3",
         "ok": true,
         "result": {
-          "refund_id": "<redacted:identifier:8ec23390d9b9f8f16cdd43575c70560d>",
+          "refund_id": "<redacted:identifier:49b42250c1ae0ddecd5b56769b9def5c>",
           "status": "refunded"
         },
         "error": null
@@ -475,8 +475,8 @@
         "type": "final_output",
         "output": {
           "status": "refunded",
-          "order_id": "<redacted:identifier:40820500f6185ef2e3c9d6e9b1501a49>",
-          "refund_id": "<redacted:identifier:8ec23390d9b9f8f16cdd43575c70560d>"
+          "order_id": "<redacted:identifier:af6dee4f13ea5220328b198271c3ccae>",
+          "refund_id": "<redacted:identifier:49b42250c1ae0ddecd5b56769b9def5c>"
         }
       }
     ],

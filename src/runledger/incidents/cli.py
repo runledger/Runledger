@@ -31,6 +31,12 @@ def parser(prog: str) -> argparse.ArgumentParser:
         cmd.add_argument("--gate", action="store_true", help="Exit 1 if business rules fail/inconclusive, even if the incident reproduces")
         if action == "replay":
             cmd.add_argument("--agent-command", required=True, help="Trusted local command as JSON array; bundle commands are never executed")
+    compare = commands.add_parser("compare", help="Compare rules and outcomes across two local canonical JSON exports")
+    compare.add_argument("before", type=Path, help="Original canonical incident export")
+    compare.add_argument("after", type=Path, help="Candidate canonical incident export")
+    compare.add_argument("--expect-failure", required=True, metavar="RULE", help="Rule expected to fail in the original capture")
+    compare.add_argument("--out", required=True, type=Path, help="New or empty directory for comparison reports")
+    compare.add_argument("--gate", action="store_true", help="Exit 1 unless the comparison passes")
     promote = commands.add_parser("promote", help="Save the validated sanitized bundle as a regression fixture without overwriting")
     promote.add_argument("bundle")
     promote.add_argument("--to", required=True)
@@ -45,6 +51,14 @@ def parser(prog: str) -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None, *, prog: str = "runledger incident") -> int:
     args = parser(prog).parse_args(argv)
     try:
+        if args.action == "compare":
+            from .compare import compare_captures
+            from .comparison_report import write_comparison
+
+            comparison = compare_captures(args.before, args.after, args.expect_failure)
+            write_comparison(args.out, comparison)
+            print(f"Incident comparison {comparison['status']}. {comparison['reason']}")
+            return 1 if args.gate and comparison["status"] != "passed" else 0
         if args.action == "verify-fix":
             from .verify_fix import verify
 

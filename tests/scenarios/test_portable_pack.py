@@ -62,6 +62,9 @@ def test_full_source_download_is_allowlisted_and_runs_custom_adapter(tmp_path):
                   "examples/incidents/replay_agent.py", "examples/incidents/replay_example.py"}
     supporting.update({
         "src/runledger/incidents/refund_example/production-example.json",
+        "examples/incident-compare/README.md",
+        "examples/incident-compare/before.json",
+        "examples/incident-compare/after.json",
         "examples/incident-to-fix/README.md",
         "examples/incident-to-fix/verify.py",
         "examples/openchatbi-handoff/README.md",
@@ -113,6 +116,11 @@ def test_full_source_download_is_allowlisted_and_runs_custom_adapter(tmp_path):
     location = execute("-c", "import runledger; print(runledger.__file__)")
     assert location.returncode == 0, location.stderr
     assert Path(location.stdout.strip()).resolve() == (tmp_path / "src" / "runledger" / "__init__.py").resolve()
+    compared = execute("-m", "runledger", "incident", "compare",
+                       "examples/incident-compare/before.json", "examples/incident-compare/after.json",
+                       "--expect-failure", "one-refund-per-order", "--out", "compared", "--gate")
+    assert compared.returncode == 0, compared.stdout + compared.stderr
+    assert json.loads((tmp_path / "compared/comparison.json").read_text(encoding="utf-8"))["status"] == "passed"
     help_result = execute("-m", "runledger", "scenario", "--help")
     assert help_result.returncode == 0, help_result.stderr
     assert "--agent-command" in execute("-m", "runledger", "scenario", "verify", "--help").stdout
