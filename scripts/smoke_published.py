@@ -299,6 +299,54 @@ def check_installed_refund_fix(python, *, project, env, result):
                              "invalid_candidate_exit_code": 1})
 
 
+def check_installed_incident_compare(python, *, project, env, result):
+    """Exercise the released console command with the documented $73 captures."""
+    print("Checking installed incident compare", file=sys.stderr, flush=True)
+    directory = project / "incident-compare"
+    directory.mkdir()
+    fixtures = Path(__file__).resolve().parents[1] / "examples" / "incident-compare"
+    for filename, count in (("before.json", 2), ("after.json", 1)):
+        capture = directory / filename
+        shutil.copyfile(fixtures / filename, capture)
+        events = json.loads(capture.read_text(encoding="utf-8"))["events"]
+        refunds = [event["effect"] for event in events if event["type"] == "business_effect"]
+        require(len(refunds) == count and all(
+            (item["type"], item["amount_cents"], item["currency"]) == ("refund", 7300, "USD")
+            for item in refunds), f"Unexpected refund evidence in {filename}")
+
+    executable = python.with_name("runledger.exe" if os.name == "nt" else "runledger")
+    rule = "one-refund-per-order"
+    for candidate, status, exit_code, after_count in (
+        ("after.json", "passed", 0, 1), ("before.json", "failed", 1, 2)
+    ):
+        command = [executable, "incident", "compare", "before.json", candidate,
+                   "--expect-failure", rule, "--out", status, "--gate"]
+        completed = execute(command, cwd=directory, env=env)
+        require(completed.returncode == exit_code,
+                f"Installed comparison returned {completed.returncode}, expected {exit_code}:\n" + command_error(completed))
+        out = directory / status
+        require({p.name for p in out.iterdir()} == {"comparison.json", "report.html", "junit.xml"},
+                "Comparison must produce its three aggregate reports")
+        report = json.loads((out / "comparison.json").read_text(encoding="utf-8"))
+        require(report["status"] == status and report["expected_failure"] == rule,
+                "Comparison JSON has the wrong gate status or selected rule")
+        rows = {item["id"]: item for item in report["rules"]}
+        require(rows[rule]["before"] == "fail" and rows[rule]["after"] == ("fail" if exit_code else "pass")
+                and (rows[rule]["before_effects"], rows[rule]["after_effects"]) == (2, after_count)
+                and (report["before"]["effects"], report["after"]["effects"]) == (2, after_count),
+                "Comparison JSON disagrees with the recorded refund counts or rule outcome")
+        require(rule in (out / "report.html").read_text(encoding="utf-8"),
+                "HTML report did not identify the selected refund rule")
+        junit = ET.parse(out / "junit.xml").getroot()
+        require(junit.get("tests") == "1" and junit.get("failures") == str(exit_code)
+                and len(junit.findall("testcase")) == 1 and len(junit.findall(".//failure")) == exit_code
+                and not junit.findall(".//error"), "Aggregate comparison JUnit disagrees with the gate")
+
+    result["checks"].append({"name": "installed_incident_compare", "passed": True,
+                             "original_refunds": 2, "candidate_refunds": 1, "refund_cents": 7300,
+                             "unchanged_capture_exit_code": 1})
+
+
 def check_action_and_incident_features(python, *, project, env, result):
     """Exercise new commands through the installed package, outside the checkout."""
     executable = python.with_name("runledger.exe" if os.name == "nt" else "runledger")
@@ -483,6 +531,7 @@ def smoke(version, *, attempts, retry_delay, result, wheel=None):
         )
 
         check_installed_refund_fix(python, project=project, env=env, result=result)
+        check_installed_incident_compare(python, project=project, env=env, result=result)
         print("Running README init", file=sys.stderr, flush=True)
         initialized = execute([python, "-I", "-m", "runledger", "init"], cwd=project, env=env)
         require(initialized.returncode == 0, "README init failed:\n" + command_error(initialized))

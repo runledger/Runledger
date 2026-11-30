@@ -8,6 +8,9 @@ include examples/support-agent/verify_adapter.py
 include examples/incidents/production-example.json
 include examples/incidents/replay_agent.py
 include examples/incidents/replay_example.py
+include examples/incident-compare/README.md
+include examples/incident-compare/before.json
+include examples/incident-compare/after.json
 include examples/incident-to-fix/README.md
 include examples/incident-to-fix/verify.py
 include examples/openchatbi-handoff/README.md

@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0] - 2026-11-29
+
+### Added
+
+- `runledger incident compare` checks whether a named rule failed in an original capture and every rule passed in a separately recorded candidate run. The captures must declare the same typed task input and rules. Each effect-count rule requires complete ledger evidence.
+- The command writes an HTML report, a JSON summary, and a JUnit result. With `--gate`, failed, inconclusive, and incomparable results exit 1. Reports retain declared rule IDs, outcomes, and counts while omitting captured inputs and payloads.
+- The [worked refund comparison](https://github.com/runledger/Runledger/tree/v0.5.0/examples/incident-compare) includes two downloadable fictional captures. Both agents report success. The original ledger records two $73 refunds and the candidate ledger records one.
+
 ## [0.4.0] - 2026-11-29
 
 ### Added
