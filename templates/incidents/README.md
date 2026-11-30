@@ -185,13 +185,16 @@ For example, this rule detects the duplicate refund in the public example:
 
 ## Compare two recorded runs
 
-The unreleased `incident compare` command in this checkout evaluates a fix using two separately captured runs. For example, a refund candidate can look up a committed payment after a timeout, even if the original agent issued a second refund. The supplied example records two $73 refunds before the fix and one afterward. Both agents reported success.
+RunLedger 0.5.0 adds `incident compare` for two separately captured runs. After a timeout, a candidate agent can look up a payment while the original agent issues a second refund. In the fictional example, both agents report success. The original ledger records two $73 refunds, and the candidate ledger records one.
 
-Install this checkout with `python -m pip install .` from the repository root. Try the files in `examples/incident-compare/`, or substitute your two raw version-1 incident exports.
+Save the version-pinned [before.json](https://raw.githubusercontent.com/runledger/Runledger/v0.5.0/examples/incident-compare/before.json) and [after.json](https://raw.githubusercontent.com/runledger/Runledger/v0.5.0/examples/incident-compare/after.json) in an empty directory. The [website walkthrough](https://runledger.io/incident-replay#compare-captures) and [worked example](https://github.com/runledger/Runledger/blob/v0.5.0/examples/incident-compare/README.md) show how to interpret the two captures.
 
 ```sh
-runledger incident compare examples/incident-compare/before.json examples/incident-compare/after.json --expect-failure one-refund-per-order --out results --gate
+python -m pip install "runledger==0.5.0"
+runledger incident compare before.json after.json --expect-failure one-refund-per-order --out results --gate
 ```
+
+To check your own raw version-1 incident exports:
 
 1. Run the original policy and the candidate separately under the same controlled conditions. Reset external state and apply the same task and fault. Export the structured input, complete assertion definitions, ordered events, and terminal output from each run.
 2. Capture committed effects independently for each policy. For an effect-count rule, set `effects_complete` only when that run's provider audit ledger covers the relevant effects. A timeout or a successful tool response alone cannot establish the count.
