@@ -1,11 +1,11 @@
 # Changelog
 
-## Unreleased
+## [0.4.0] - 2026-11-29
 
 ### Added
 
 - Incident `must_call` assertions preserve required tool names through import and redaction, so a schema-valid answer that skipped a required tool still fails its gate.
-- An executable incident-to-fix acceptance example joins historical failure reproduction, an explicit stateful scenario mapping, corrected JSONL policy checks, and a retained regression case with aggregate JSON/JUnit evidence.
+- The installed CLI includes `runledger incident verify-fix`. It reproduces a fictional double refund, tests a candidate under the same timeout and one-refund rule, and writes a before/after HTML comparison and a CI-ready JUnit result. Supply `--agent-script` to check your Python adapter.
 - A repeatable OpenChatBI recipe captures a skipped schema-discovery incident through the actual application graph, imports it locally, and verifies broken/fixed paths under the same required-tool rule.
 - Customer scope, acceptance, effort, ownership, and retention templates, plus a dated audit of maintainer merges, continued CI use, and feedback.
 

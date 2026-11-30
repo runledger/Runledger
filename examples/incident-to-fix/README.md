@@ -1,14 +1,19 @@
 # Incident to verified fix
 
-Run from a checkout with RunLedger installed (`python -m pip install -e .`):
+Run with Python 3.9 or later in a fresh virtual environment:
 
 ```sh
-python examples/incident-to-fix/verify.py --out runledger_out/incident-to-fix
+python -m pip install "runledger==0.4.0"
+runledger incident verify-fix --out results
 ```
 
 Use a new or empty output directory. Exit 0 means all eight lifecycle checks
 passed; 1 means acceptance failed; 2 means the invocation could not start.
-The same command runs on Windows and Linux without shell JSON quoting.
+The wheel includes the fictional export and both JSONL adapters. On Windows,
+macOS, and Linux you can open `results/comparison/report.html` to see the two
+refunds before the change and one afterward. A source checkout installed with
+`python -m pip install -e .` also supports the original
+`python examples/incident-to-fix/verify.py --out results` entry point.
 
 This worked example starts with the **fictional** production-format refund
 export in `examples/incidents/production-example.json`:
@@ -30,10 +35,15 @@ export in `examples/incidents/production-example.json`:
    appear exactly once, with unchanged rule values, initial state, and fault
    evidence before and after the fix.
 7. Run the candidate again against the retained regression case and require
-   identical successful evidence with exactly one refund.
+   the same calls, arguments, responses, and effects, with exactly one refund.
+   An adapter can generate fresh call IDs on each run. RunLedger compares how
+   each ID links a request to its response and keeps the original IDs in both traces.
 
-The default candidate is `examples/support-agent/agent.py`. To exercise your
-own local adapter, supply `--agent-command` as a JSON array. This executes that
+The default candidate is the packaged support-agent adapter. Its editable example
+is [agent.py](../support-agent/agent.py). Run a second check with your own Python
+adapter using `runledger incident verify-fix --agent-script agent.py --out candidate-results`.
+For another runtime, supply `--agent-command` as a JSON array of the executable
+and arguments. This executes that
 trusted command locally; calls outside the simulator are not intercepted.
 An adapter that does nothing, crashes, or retains the unsafe retry policy fails.
 

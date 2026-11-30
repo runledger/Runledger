@@ -14,7 +14,7 @@ Record operator hours by activity and elapsed time to the first case in the owne
 
 ## Use the delivered revision
 
-The new delivery helpers are source examples. Work from the checkout and commit listed in the scope record, with the intended Python environment active. Install that same checkout so the CLI and helpers agree:
+The refund workflow ships with RunLedger 0.4.0. For source examples such as the OpenChatBI recipe, work from the checkout and commit listed in the scope record. Install that checkout in the intended Python environment:
 
 ```sh
 python -m pip install -e .
@@ -30,7 +30,7 @@ Record the installed RunLedger version, dependency pins, Python version, operati
 From the delivered repository root, use a fresh output directory:
 
 ```sh
-python examples/incident-to-fix/verify.py --out "runledger_out/incident-to-fix-delivery-001"
+runledger incident verify-fix --out "runledger_out/incident-to-fix-delivery-001"
 ```
 
 The top-level `acceptance.json` and `junit.xml` describe the complete check and link its phase outputs. For the OpenChatBI recipe, activate a Python 3.11 environment containing that application's dependencies and the delivered RunLedger checkout, then supply the application checkout explicitly:

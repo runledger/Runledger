@@ -26,6 +26,7 @@ FULL_SOURCE_FILES = ["pyproject.toml", "README.md", "LICENSE", "MANIFEST.in", "C
                      "examples/support-agent/verify_adapter.py", "examples/incidents/production-example.json",
                      "examples/incidents/replay_agent.py", "examples/incidents/replay_example.py"]
 FULL_SOURCE_FILES += [
+    "src/runledger/incidents/refund_example/production-example.json",
     "examples/incident-to-fix/README.md",
     "examples/incident-to-fix/verify.py",
     "examples/openchatbi-handoff/README.md",
@@ -81,6 +82,11 @@ def full_source_entries() -> dict[str, bytes]:
 
 
 def build() -> None:
+    # Publish inspectable standalone copies of the fixtures bundled with the wheel.
+    packaged = ROOT / "src/runledger/incidents/refund_example"
+    for name, folder in (("agent.py", "support-agent"),
+                         ("replay_agent.py", "incidents"), ("production-example.json", "incidents")):
+        (ROOT / "examples" / folder / name).write_bytes(source_text(packaged / name))
     specs = scenarios()
     comparisons = verify_scenarios(specs)
     if not all(item["comparison"]["verified"] for item in comparisons):

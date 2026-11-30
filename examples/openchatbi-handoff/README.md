@@ -19,8 +19,8 @@ Use Python 3.11+ in an environment with the OpenChatBI dependencies installed.
 Inspect the checkout before running it: an adapter executes trusted local code,
 and this workflow is not a network or filesystem sandbox.
 
-The recipe requires RunLedger's incident `must_call` rule. **RunLedger 0.3.0 does
-not include that rule.** For this source example, install this RunLedger checkout
+The recipe requires RunLedger 0.4.0 or later for the incident `must_call` rule.
+For this source example, install this RunLedger checkout
 into the same environment after installing OpenChatBI's base dependencies:
 
 ```sh

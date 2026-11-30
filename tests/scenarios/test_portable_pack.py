@@ -20,6 +20,11 @@ def test_pack_matches_source_and_published_evidence():
         assert hashlib.sha256((PACK / name).read_bytes()).hexdigest() == expected, name
     for name, expected in manifest["sources"].items():
         assert hashlib.sha256((ROOT / name).read_bytes().replace(b"\r\n", b"\n")).hexdigest() == expected, name
+    # The standalone source examples are exported copies of the installed sample.
+    packaged = ROOT / "src/runledger/incidents/refund_example"
+    for name, folder in (("agent.py", "support-agent"), ("replay_agent.py", "incidents"),
+                         ("production-example.json", "incidents")):
+        assert (packaged / name).read_text(encoding="utf-8") == (ROOT / "examples" / folder / name).read_text(encoding="utf-8")
     data = json.loads((PACK / "demo-results.json").read_text(encoding="utf-8"))
     assert data["simulator_sha256"] == manifest["simulator_sha256"]
     assert sum(not case["before"]["passed"] for case in data["scenarios"]) == 3
@@ -56,6 +61,7 @@ def test_full_source_download_is_allowlisted_and_runs_custom_adapter(tmp_path):
                   "examples/support-agent/verify_adapter.py", "examples/incidents/production-example.json",
                   "examples/incidents/replay_agent.py", "examples/incidents/replay_example.py"}
     supporting.update({
+        "src/runledger/incidents/refund_example/production-example.json",
         "examples/incident-to-fix/README.md",
         "examples/incident-to-fix/verify.py",
         "examples/openchatbi-handoff/README.md",

@@ -14,8 +14,9 @@ from runledger.incidents.replay import evaluate_incident, replay_incident
 
 
 def main() -> None:
-    source = ROOT / "examples/incidents/production-example.json"
-    adapter = ROOT / "examples/incidents/replay_agent.py"
+    packaged = ROOT / "src/runledger/incidents/refund_example"
+    source = packaged / "production-example.json"
+    adapter = packaged / "replay_agent.py"
     bundle = import_incident(source)
     evaluation = evaluate_incident(bundle["incident"])
     replay = replay_incident(bundle["incident"], [sys.executable, str(adapter)])

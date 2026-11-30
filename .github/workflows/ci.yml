@@ -14,6 +14,13 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
         python: ["3.9", "3.11"]
+        exclude:
+          - os: ubuntu-latest
+            python: "3.9"
+        include:
+          # setup-python provides Linux Python 3.9 for Ubuntu 24.04.
+          - os: ubuntu-24.04
+            python: "3.9"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -40,6 +47,13 @@ jobs:
           runledger verify examples/verification
       - name: Verify incident to corrected regression
         run: python examples/incident-to-fix/verify.py --out runledger_out/incident-to-fix
+      - name: Verify the installed wheel in a clean environment
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.11'
+        shell: bash
+        run: |
+          python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/runledger-dist" .
+          version=$(python -c 'from importlib.metadata import version; print(version("runledger"))')
+          python scripts/smoke_published.py --version "$version" --wheel "$RUNNER_TEMP"/runledger-dist/runledger-*.whl --attempts 1
       - name: Upload artifacts
         if: always()
         uses: actions/upload-artifact@v4

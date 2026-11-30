@@ -150,3 +150,16 @@ def test_unmatched_candidate_secret_never_reaches_any_exported_artifact(source, 
     assert "private-unexpected-agent-secret" not in exported_text(destination) + output.out + output.err
     replay = json.loads((destination / "replay.json").read_text(encoding="utf-8"))
     assert replay["matched"] is False
+
+
+def test_verify_fix_rejects_missing_candidate_before_creating_evidence(tmp_path):
+    out = tmp_path / "result"
+    assert main(["verify-fix", "--out", str(out), "--agent-script", str(tmp_path / "missing.py")]) == 2
+    assert not out.exists()
+
+
+def test_verify_fix_rejects_ambiguous_candidate_arguments(tmp_path):
+    with pytest.raises(SystemExit) as raised:
+        main(["verify-fix", "--out", str(tmp_path / "result"), "--agent-command", '["python"]',
+              "--agent-script", "adapter.py"])
+    assert raised.value.code == 2
