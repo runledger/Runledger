@@ -23,7 +23,20 @@ Use a virtual environment if your system Python is managed by your operating
 system. Existing pipx users can run `pipx upgrade runledger`; new pipx users can
 run `pipx install runledger`.
 
-To try the fictional example, download
+To reproduce the fictional double refund and test a candidate fix, install
+RunLedger 0.4.0 or later. Run from any empty directory:
+
+```sh
+runledger incident verify-fix --out results
+```
+
+Open `results/comparison/report.html` and use the top-level `results/junit.xml`
+as the CI gate. To replace the bundled candidate, add `--agent-script my_agent.py`
+and choose a fresh output directory. The [refund workflow](../examples/incident-to-fix/README.md)
+documents how this particular capture maps to the simulator and how to connect
+your agent.
+
+To examine the historical replay steps separately, download
 https://runledger.io/templates/support-agent/runledger-scenario-source.zip and
 extract it into a separate folder. The example files are separate from the
 pip-installed CLI. From the extracted folder, with your Python environment active:
@@ -155,7 +168,12 @@ Imported bundles are data only and never choose or execute an agent command.
 | `effect_count` | `effect_type`, `max`, optional `min` and `group_by` | Number of captured effects, optionally per top-level effect field |
 | `output_equals` | `path`, `value` | Exact typed value at an output JSON Pointer |
 | `required_output` | `fields` | Required top-level output keys are present |
+| `must_call` | `tools` | Every named tool appears in the captured calls (does not require success or order) |
 | `max_tool_errors` | `max` | Recorded tool error count is within the limit |
+
+The incident `must_call` rule requires RunLedger 0.4.0 or later. It accepts 1–30
+unique tool identifiers and checks their presence. Add rules for successful
+results or output as needed.
 
 Each rule has a unique `id`. At least one explicit rule is required. No code,
 regular expressions, templates, or executable assertions are loaded from imports.

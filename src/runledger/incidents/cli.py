@@ -34,12 +34,26 @@ def parser(prog: str) -> argparse.ArgumentParser:
     promote = commands.add_parser("promote", help="Save the validated sanitized bundle as a regression fixture without overwriting")
     promote.add_argument("bundle")
     promote.add_argument("--to", required=True)
+    fix = commands.add_parser("verify-fix", help="Reproduce the fictional double refund and check the repaired policy in a stateful simulator")
+    fix.add_argument("--out", required=True, type=Path, help="New or empty directory for the reports and CI evidence")
+    candidate = fix.add_mutually_exclusive_group()
+    candidate.add_argument("--agent-command", help="Trusted local candidate JSONL command as a JSON array")
+    candidate.add_argument("--agent-script", type=Path, help="Candidate Python JSONL adapter to run with this interpreter")
     return result
 
 
 def main(argv: list[str] | None = None, *, prog: str = "runledger incident") -> int:
     args = parser(prog).parse_args(argv)
     try:
+        if args.action == "verify-fix":
+            from .verify_fix import verify
+
+            command = _command(args.agent_command)
+            if args.agent_script is not None:
+                if not args.agent_script.is_file():
+                    raise FileNotFoundError(args.agent_script)
+                command = [sys.executable, str(args.agent_script.resolve())]
+            return 0 if verify(args.out, command) else 1
         if args.action == "import":
             if args.format == "canonical" and (args.case is not None or args.effects_complete):
                 raise ValueError("--case and --effects-complete apply only to RunLedger JSONL exports")

@@ -247,6 +247,58 @@ def check_doctor_and_verify(python, *, project, env, result):
     )
 
 
+def check_installed_refund_fix(python, *, project, env, result):
+    """Run the public console command in an empty directory with only the wheel installed."""
+    print("Checking installed incident verify-fix", file=sys.stderr, flush=True)
+    directory = project / "refund-first-run"
+    directory.mkdir()
+    executable = python.with_name("runledger.exe" if os.name == "nt" else "runledger")
+    command = [executable, "incident", "verify-fix", "--out", "results"]
+    completed = execute(command, cwd=directory, env=env)
+    require(completed.returncode == 0, "Installed refund verification failed:\n" + command_error(completed))
+    out = directory / "results"
+
+    def evidence(path):
+        return json.loads((out / path).read_text(encoding="utf-8"))
+
+    acceptance = evidence("acceptance.json")
+    checks = acceptance["checks"]
+    require(acceptance["passed"] is True and len(checks) == 8 and all(check["passed"] for check in checks),
+            "Expected all eight refund acceptance checks to pass")
+    replay = evidence("replayed/replay.json")
+    require(replay["matched"] and not replay["observed"]["passed"],
+            "Historical replay must reproduce the failing refund rule")
+    fixed = evidence("regression/result.json")
+    for effects, count in ((replay["observed"]["effects"], 2), (fixed["effects"], 1)):
+        require(len(effects) == count and all(
+            (item["type"], item["amount_cents"], item["currency"]) == ("refund", 4900, "USD")
+            for item in effects), "Wrong committed refunds in the before/after evidence")
+    cases = evidence("comparison/comparison.json")["scenarios"]
+    require(fixed["passed"] and len(cases) == 5 and all(case["after"]["passed"] for case in cases),
+            "Fixed adapter must pass all five scenarios and the retained regression")
+    require((out / "comparison/report.html").stat().st_size > 0, "Missing before/after HTML report")
+    junit = ET.parse(out / "junit.xml").getroot()
+    require(junit.get("tests") == "8" and junit.get("failures") == "0"
+            and [case.get("name") for case in junit.findall("testcase")] == [check["name"] for check in checks],
+            "Aggregate JUnit must report the eight passing acceptance checks")
+
+    # A candidate that skips every action must fail the candidate check specifically.
+    script = directory / "no action.py"
+    message = json.dumps({"type": "final_output", "output": {"status": "refunded"}})
+    script.write_text(f"print({message!r}, flush=True)\n", encoding="utf-8")
+    rejected = execute([executable, "incident", "verify-fix", "--out", "invalid-candidate",
+                        "--agent-script", script.name], cwd=directory, env=env)
+    rejected_out = directory / "invalid-candidate"
+    require(rejected.returncode == 1, "No-action adapter did not fail acceptance:\n" + command_error(rejected))
+    rejected_result = json.loads((rejected_out / "acceptance.json").read_text(encoding="utf-8"))
+    require(rejected_result["passed"] is False and rejected_result["checks"][-1]["name"] == "candidate-passes-all-five-controls"
+            and ET.parse(rejected_out / "junit.xml").getroot().get("failures") == "1",
+            "No-action adapter must fail the candidate check in the aggregate report")
+    result["checks"].append({"name": "installed_incident_verify_fix", "passed": True, "checks": 8,
+                             "passing_scenarios": 5, "recorded_refunds": 2, "repaired_refunds": 1,
+                             "invalid_candidate_exit_code": 1})
+
+
 def check_action_and_incident_features(python, *, project, env, result):
     """Exercise new commands through the installed package, outside the checkout."""
     executable = python.with_name("runledger.exe" if os.name == "nt" else "runledger")
@@ -430,6 +482,7 @@ def smoke(version, *, attempts, retry_delay, result, wheel=None):
             {"name": "clean_install", "version": version, "attempts": attempt, "passed": True}
         )
 
+        check_installed_refund_fix(python, project=project, env=env, result=result)
         print("Running README init", file=sys.stderr, flush=True)
         initialized = execute([python, "-I", "-m", "runledger", "init"], cwd=project, env=env)
         require(initialized.returncode == 0, "README init failed:\n" + command_error(initialized))
