@@ -1,0 +1,2 @@
+# Python 3.11+. pydantic-ai 2.79.0 pins pydantic-ai-slim==2.79.0.
+pydantic-ai==2.79.0

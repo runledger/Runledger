@@ -206,6 +206,8 @@ The process exits non-zero when tool order, the output schema, or the tool-call 
 
 Try the [real mcp-agent integration](https://github.com/runledger/Runledger/blob/v0.5.0/docs/mcp-agent-guide.md): a pinned upstream agent, fixed model decisions, ten repeat replays, and three deliberate failures. It runs without API keys or live network calls. See the guide for its scope and upstream dependency limitations.
 
+Examples: a [Pydantic AI](examples/pydantic-ai/README.md) agent and a [LangGraph](examples/langgraph/README.md) agent, each wired through the JSONL tool protocol and replayed from a cassette. A model call outside that protocol still runs live.
+
 Details: [merged integrations](https://github.com/runledger/Runledger/blob/v0.5.0/docs/integrations.md). For structured feedback after testing, use the [developer trial guide](https://github.com/runledger/Runledger/blob/v0.5.0/docs/developer-trial.md).
 
 ## Why a run failed
