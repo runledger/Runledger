@@ -9,9 +9,36 @@
 
 Website: https://runledger.io
 
-**pytest-style CI for AI agents: replay recorded tool calls and fail the PR on tool-order, schema, or tool-call-count regressions. Recorded tools need no API keys during replay.**
+RunLedger is CI for developers who ship tool-using agents. Record a run, replay
+it on the pull request, and fail the check if tool order, the output schema,
+the tool-call budget, or a captured business rule no longer holds.
 
-Replay covers requests your agent sends through RunLedger's JSONL tool protocol. Model or network calls made independently by the agent still run live. To keep a test offline, route those calls through the protocol or replace them with fixtures in your adapter. The included demo makes no live model calls.
+Replay only answers tool calls sent through the JSONL protocol. Calls the agent
+makes on its own still run live. The commands below do not run an agent. They
+fail a fictional export that committed two refunds for one order.
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install "runledger==0.5.0"
+curl -fsSL -o production-example.json https://raw.githubusercontent.com/runledger/Runledger/v0.5.0/examples/incidents/production-example.json
+runledger incident import production-example.json --out imported
+runledger incident inspect imported/incident.json --out inspection --gate
+echo "exit:$?"
+python3 - <<'PY'
+import json
+for rule in json.load(open("inspection/evaluation.json"))["assertions"]:
+    if rule["id"] == "one-refund-per-order":
+        print(rule["id"], rule["type"], rule["status"])
+        print(rule["detail"])
+PY
+```
+
+`import` prints `Business rules: FAIL / INCONCLUSIVE` and exits 0. `inspect --gate` exits 1, which is what fails the CI job. `inspection/junit.xml` records that failure. The rule is `effect_count` / `one-refund-per-order`: two recorded refund effects, and the allowed count is 1 to 1 per order. The same text is in `inspection/evaluation.json` and `inspection/report.html`.
+
+![Terminal recording: import a fictional double refund, then inspect --gate exits 1 because the effect_count rule one-refund-per-order saw 2 effects](docs/assets/refund-ci-fail.gif)
+
+The recording starts at `import`, with that export already saved as `production-example.json`. Regenerate the GIF with `scripts/record_refund_demo.sh`. That script needs [VHS](https://github.com/charmbracelet/vhs) and ffmpeg. It installs this checkout, copies `examples/incidents/production-example.json`, and plays `scripts/refund-ci-fail.tape`.
 
 ## Compare two captures from your own agent
 
@@ -135,7 +162,7 @@ The demo exits non-zero unless all three of these hold:
 - **Tool order.** The agent calls `search_docs` (`call_order` in `evals/demo/cases/t1.yaml`).
 - **Tool-call budget.** The run stays within `max_tool_calls: 1`.
 
-A passing run prints `PASS` and writes `runledger_out/demo/<run_id>/` (`summary.json`, `junit.xml`, `report.html`, `run.jsonl`). Commit the init files to run that gate on pull requests.
+A passing run prints `PASS` and writes `runledger_out/demo/<run_id>/` (`summary.json`, `junit.xml`, `report.html`, `run.jsonl`). The scaffolded agent only calls `search_docs`, and replay serves that call from the cassette, so this demo does not need a model API key. Commit the init files to run that gate on pull requests.
 
 <table>
   <tr>

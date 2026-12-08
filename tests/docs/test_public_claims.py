@@ -51,6 +51,20 @@ def test_docs_do_not_claim_token_or_cost_budgets() -> None:
         assert "tokens/cost" not in text, path
 
 
+def test_readme_refund_demo_gif_is_present_and_small() -> None:
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    gif = ROOT / "docs" / "assets" / "refund-ci-fail.gif"
+    assert gif.is_file()
+    assert gif.stat().st_size < 3_000_000
+    assert "docs/assets/refund-ci-fail.gif" in readme
+    assert "one-refund-per-order" in readme
+    script = ROOT / "scripts" / "record_refund_demo.sh"
+    tape = ROOT / "scripts" / "refund-ci-fail.tape"
+    assert script.is_file()
+    assert tape.is_file()
+    assert "runledger incident inspect" in tape.read_text(encoding="utf-8")
+
+
 def test_quickstart_report_command_is_portable() -> None:
     quickstart = (ROOT / "docs" / "quickstart.md").read_text(encoding="utf-8")
     assert "open runledger_out/**/report.html" not in quickstart
