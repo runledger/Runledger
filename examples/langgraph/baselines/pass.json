@@ -1,0 +1,110 @@
+{
+  "aggregates": {
+    "cases_error": 0,
+    "cases_fail": 0,
+    "cases_pass": 1,
+    "cases_total": 1,
+    "metrics": {
+      "cost_usd": {
+        "max": null,
+        "mean": null,
+        "min": null,
+        "p50": null,
+        "p95": null
+      },
+      "steps": {
+        "max": null,
+        "mean": null,
+        "min": null,
+        "p50": null,
+        "p95": null
+      },
+      "tokens_in": {
+        "max": null,
+        "mean": null,
+        "min": null,
+        "p50": null,
+        "p95": null
+      },
+      "tokens_out": {
+        "max": null,
+        "mean": null,
+        "min": null,
+        "p50": null,
+        "p95": null
+      },
+      "tool_calls": {
+        "max": 2.0,
+        "mean": 2.0,
+        "min": 2.0,
+        "p50": 2.0,
+        "p95": 2.0
+      },
+      "tool_errors": {
+        "max": 0.0,
+        "mean": 0.0,
+        "min": 0.0,
+        "p50": 0.0,
+        "p95": 0.0
+      },
+      "wall_ms": {
+        "max": 660.0,
+        "mean": 660.0,
+        "min": 660.0,
+        "p50": 660.0,
+        "p95": 660.0
+      }
+    },
+    "pass_rate": 1.0
+  },
+  "cases": [
+    {
+      "assertions": {
+        "failed": 0,
+        "total": 2
+      },
+      "cost_usd": null,
+      "failed_assertions": null,
+      "failure_reason": null,
+      "id": "password-reset",
+      "replay": {
+        "cassette_path": "examples/langgraph/cassettes/password-reset.jsonl",
+        "cassette_sha256": "196ac1532f8006ab79ab3e2490b39282038cbbd73aef5af7d4c1fd0d205ea8f5"
+      },
+      "status": "pass",
+      "steps": null,
+      "tokens_in": null,
+      "tokens_out": null,
+      "tool_calls": 2,
+      "tool_calls_by_name": {
+        "read_doc": 1,
+        "search_docs": 1
+      },
+      "tool_errors": 0,
+      "tool_errors_by_name": {},
+      "wall_ms": 660
+    }
+  ],
+  "generated_at": "2026-12-08T06:06:26.152583Z",
+  "run": {
+    "ci": null,
+    "exit_status": "success",
+    "git_sha": null,
+    "mode": "replay",
+    "run_id": "20261208-060626-d309e1"
+  },
+  "runledger_version": "0.5.0",
+  "schema_version": 1,
+  "suite": {
+    "agent_command": [
+      "python3",
+      "examples/langgraph/adapter.py",
+      "pass"
+    ],
+    "cases_total": 1,
+    "name": "langgraph-pass",
+    "suite_config_hash": null,
+    "suite_path": "examples/langgraph/evals/pass/suite.yaml",
+    "tool_mode": "replay"
+  }
+}

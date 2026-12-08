@@ -1,0 +1,24 @@
+suite_name: pydantic-ai-pass
+agent_command:
+  - python3
+  - ../../adapter.py
+  - pass
+mode: replay
+cases_path: cases
+tool_registry:
+  - search_docs
+  - read_doc
+assertions:
+  - type: json_schema
+    schema_path: ../../schema.json
+  - type: call_order
+    order:
+      - search_docs
+      - read_doc
+budgets:
+  max_wall_ms: 60000
+  max_tool_calls: 2
+  max_tool_errors: 0
+regression:
+  min_pass_rate: 1.0
+baseline_path: ../../baselines/pass.json
