@@ -42,4 +42,4 @@ Type "    if rule['id'] == 'one-refund-per-order':" Enter
 Type "        print(rule['id'], rule['type'], rule['status'])" Enter
 Type "        print(rule['detail'])" Enter
 Type "PY" Enter
-Sleep 4s
+Sleep 5.6s
