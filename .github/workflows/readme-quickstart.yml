@@ -1,0 +1,33 @@
+# Runs the three README commands, then the composite action pinned in the README.
+name: readme-quickstart
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  quickstart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: README quickstart
+        run: |
+          pip install runledger
+          runledger init
+          runledger run ./evals/demo --mode replay --baseline baselines/demo.json
+      - id: evals
+        uses: runledger/Runledger@v0.5.0
+        with:
+          path: ./evals/demo
+          mode: replay
+          package: runledger==0.5.0
+      - name: Action passed
+        run: |
+          test "${{ steps.evals.outputs.result }}" = "pass"
+          test "${{ steps.evals.outputs.exit-code }}" = "0"
+          test -d "${{ steps.evals.outputs.artifacts-path }}"
