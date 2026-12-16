@@ -43,6 +43,16 @@ Describe gates the runner enforces:
 
 `tests/docs/test_public_claims.py` checks the public docs. Replay returns recorded results only for requests sent through the JSONL tool protocol. Independent model or network calls inside the agent remain live, so do not promise offline execution without an adapter that also captures or replaces those calls. The included demo needs no live model or API keys. `record` and `live` execute the configured tools.
 
+## Good first issues
+
+Near-term work is in `ROADMAP.md`. Open tasks that fit a first change:
+
+- [#16](https://github.com/runledger/Runledger/issues/16) — remove unused token and cost rows from the HTML report
+- [#17](https://github.com/runledger/Runledger/issues/17) — correct the redaction troubleshooting text
+- [#18](https://github.com/runledger/Runledger/issues/18) — pin the version in the workflow `runledger init` writes
+
+The repository already has a [good first issue](https://github.com/runledger/Runledger/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) label for these.
+
 ## Pull requests
 
 - Keep the change focused.

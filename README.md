@@ -9,9 +9,68 @@
 
 Website: https://runledger.io
 
-**pytest-style CI for AI agents: replay recorded tool calls and fail the PR on tool-order, schema, or tool-call-count regressions. Recorded tools need no API keys during replay.**
+**Catch agent regressions in CI, no live tool calls.**
 
-Replay covers requests your agent sends through RunLedger's JSONL tool protocol. Model or network calls made independently by the agent still run live. To keep a test offline, route those calls through the protocol or replace them with fixtures in your adapter. The included demo makes no live model calls.
+![Terminal recording: import a fictional double refund, then inspect --gate exits 1 because the effect_count rule one-refund-per-order saw 2 effects](docs/assets/refund-ci-fail.gif)
+
+```bash
+pip install runledger
+runledger init
+runledger run ./evals/demo --mode replay --baseline baselines/demo.json
+```
+
+`init` writes a small Python agent, a cassette, `baselines/demo.json`, and `.github/workflows/runledger.yml`. The run replays the cassette. It passes when the output matches the schema, the agent calls `search_docs`, and the run stays within `max_tool_calls: 1`. Replay fills tool calls sent through the JSONL protocol, so those calls are not live and do not need that tool's API key. A model or HTTP call the agent makes on its own still runs. The scaffolded agent does not make one. If pip blocks a system install, create a virtualenv and run the same three commands there.
+
+The recording above is a different check: a fictional export committed two refunds, and `inspect --gate` exits 1. The write-up is under [Refund checks](#refund-checks).
+
+## GitHub Action
+
+`action.yml` in this repository is the composite action. `runledger init` writes a CLI workflow at `.github/workflows/runledger.yml`. To use the action instead, replace that file with:
+
+```yaml
+name: runledger
+on:
+  pull_request:
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: evals
+        uses: runledger/Runledger@v0.5.0
+        with:
+          path: ./evals/demo
+          mode: replay
+          package: runledger==0.5.0
+```
+
+A failing run fails the job. The step sets `result` (`pass` or `fail`), `exit-code`, and `artifacts-path`. `suite.yaml` from `init` sets `baseline_path` to `baselines/demo.json`, so this compares against that baseline without a `baseline` input. `.github/workflows/readme-quickstart.yml` runs the three commands above and then this action on pull requests. `.github/workflows/action-self-test.yml` calls the action in the checkout with `uses: ./`.
+
+## Refund checks
+
+This does not run an agent. It grades a fictional export that committed two refunds for one order. From an empty directory, with Python 3.9+:
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install "runledger==0.5.0"
+curl -fsSL -o production-example.json https://raw.githubusercontent.com/runledger/Runledger/v0.5.0/examples/incidents/production-example.json
+runledger incident import production-example.json --out imported
+runledger incident inspect imported/incident.json --out inspection --gate
+echo "exit:$?"
+python3 - <<'PY'
+import json
+for rule in json.load(open("inspection/evaluation.json"))["assertions"]:
+    if rule["id"] == "one-refund-per-order":
+        print(rule["id"], rule["type"], rule["status"])
+        print(rule["detail"])
+PY
+```
+
+`import` prints `Business rules: FAIL / INCONCLUSIVE` and exits 0. `inspect --gate` exits 1, which is what fails the CI job. `inspection/junit.xml` records that failure. The rule is `effect_count` / `one-refund-per-order`: two recorded refund effects, and the allowed count is 1 to 1 per order. The same text is in `inspection/evaluation.json` and `inspection/report.html`.
+
+Regenerate the GIF at the top with `scripts/record_refund_demo.sh`. That script needs [VHS](https://github.com/charmbracelet/vhs) and ffmpeg. It installs this checkout, copies `examples/incidents/production-example.json`, and plays `scripts/refund-ci-fail.tape`.
 
 ## Compare two captures from your own agent
 
@@ -106,20 +165,12 @@ runs with Python's standard library and no installation.
 
 ## Five-minute quickstart
 
-For setup delivery, see the
+The install commands are at the top of this file. For setup delivery, see the
 [incident-to-fix acceptance workflow](examples/incident-to-fix/README.md),
 [OpenChatBI application recipe](examples/openchatbi-handoff/README.md), and
 [customer handoff checklist](docs/customer-handoff.md).
 The [adoption evidence](docs/adoption-evidence.md) records three maintainer-merged
 integrations and their observed continued use.
-
-From an empty directory, with Python 3.9+:
-
-```bash
-python3 -m pip install "runledger==0.5.0"
-runledger init
-runledger run ./evals/demo --mode replay --baseline baselines/demo.json
-```
 
 `runledger init` writes:
 
@@ -135,7 +186,7 @@ The demo exits non-zero unless all three of these hold:
 - **Tool order.** The agent calls `search_docs` (`call_order` in `evals/demo/cases/t1.yaml`).
 - **Tool-call budget.** The run stays within `max_tool_calls: 1`.
 
-A passing run prints `PASS` and writes `runledger_out/demo/<run_id>/` (`summary.json`, `junit.xml`, `report.html`, `run.jsonl`). Commit the init files to run that gate on pull requests.
+A passing run prints `PASS` and writes `runledger_out/demo/<run_id>/` (`summary.json`, `junit.xml`, `report.html`, `run.jsonl`). The scaffolded agent only calls `search_docs`, and replay serves that call from the cassette, so this demo does not need a model API key. Commit the init files to run that gate on pull requests.
 
 <table>
   <tr>
@@ -150,18 +201,7 @@ A passing run prints `PASS` and writes `runledger_out/demo/<run_id>/` (`summary.
 
 The edit in the demo replaces the `search_docs` tool call with a final output. Replay then prints `FAIL` for `call_order` (`expected: search_docs`, `observed: <none>`). The screenshot is that same kind of check failing on a pull request: https://github.com/ZackMitchell910/runledger-demo/pull/1
 
-The same check as a GitHub Action. `suite.yaml` already points at `baselines/demo.json`, so the action compares against that baseline:
-
-```yaml
-- id: evals
-  uses: runledger/Runledger@v0.5.0
-  with:
-    path: ./evals/demo
-    mode: replay
-    package: runledger==0.5.0
-```
-
-`runledger/Runledger@v0.5.0` accepts a `baseline` input and sets `result` (`pass` or `fail`), `exit-code`, and `artifacts-path`. The in-repo self-test calls the action with `uses: ./`.
+The full workflow is in [GitHub Action](#github-action). `runledger/Runledger@v0.5.0` accepts a `baseline` input when you want to override `suite.yaml`.
 
 Page copy for runledger.io lives in `docs/site-quickstart.md`.
 
@@ -479,10 +519,7 @@ jobs:
 
 ## Roadmap
 
-* `init` templates for Python (OpenAI SDK), LangGraph/LangChain, and Node/TS
-* PR comments bot for regression summaries
-* plugin system for custom assertions
-* HTML report trace viewer improvements
+Near-term work is listed in [`ROADMAP.md`](ROADMAP.md). `runledger init` already writes a Python or Node protocol demo. Token and cost figures are not gates.
 
 ---
 
@@ -500,7 +537,8 @@ Contact: [runledger.io/community.html#contact](https://runledger.io/community.ht
 ## Contributing
 
 * Issues and PRs welcome.
-* See `CONTRIBUTING.md` for development setup, style, and testing.
+* See `CONTRIBUTING.md` for development setup, testing, and good first issues.
+* See `ROADMAP.md` for near-term work.
 * Security issues: see `SECURITY.md`.
 
 ---
