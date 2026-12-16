@@ -205,6 +205,10 @@ The full workflow is in [GitHub Action](#github-action). `runledger/Runledger@v0
 
 Page copy for runledger.io lives in `docs/site-quickstart.md`.
 
+## Examples
+
+[Pydantic AI](examples/pydantic-ai/README.md) and [LangGraph](examples/langgraph/README.md) each run a real framework agent whose tool calls go through the JSONL protocol. Replay uses a committed cassette and the framework's fake model, so those runs do not need an API key. A model call outside that protocol still runs live.
+
 ## Verify setup and regression coverage
 
 RunLedger includes `runledger doctor` for static setup checks and an optional replay probe, plus `runledger verify` for repeated passing runs, explicit regression checks, and recovery checks.
