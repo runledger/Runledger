@@ -277,7 +277,8 @@ print(json.dumps({"type":"tool_call", "call_id":"c", "name":"issue_refund",
 time.sleep(10)
 '''
     started = time.monotonic()
-    result = replay_incident(data, [sys.executable, "-c", source], timeout_s=0.15)
+    # Allow the interpreter to start on slower Windows runners before blocking on stdin.
+    result = replay_incident(data, [sys.executable, "-c", source], timeout_s=1.0)
     assert time.monotonic() - started < 3
     assert result["verdict"] == "agent_error"
     assert result["observed"]["effects"]

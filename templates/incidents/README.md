@@ -185,12 +185,12 @@ For example, this rule detects the duplicate refund in the public example:
 
 ## Compare two recorded runs
 
-RunLedger 0.5.0 adds `incident compare` for two separately captured runs. After a timeout, a candidate agent can look up a payment while the original agent issues a second refund. In the fictional example, both agents report success. The original ledger records two $73 refunds, and the candidate ledger records one.
+RunLedger 0.5.1 adds `incident compare` for two separately captured runs. After a timeout, a candidate agent can look up a payment while the original agent issues a second refund. In the fictional example, both agents report success. The original ledger records two $73 refunds, and the candidate ledger records one.
 
-Save the version-pinned [before.json](https://raw.githubusercontent.com/runledger/Runledger/v0.5.0/examples/incident-compare/before.json) and [after.json](https://raw.githubusercontent.com/runledger/Runledger/v0.5.0/examples/incident-compare/after.json) in an empty directory. The [website walkthrough](https://runledger.io/incident-replay#compare-captures) and [worked example](https://github.com/runledger/Runledger/blob/v0.5.0/examples/incident-compare/README.md) show how to interpret the two captures.
+Save the version-pinned [before.json](https://raw.githubusercontent.com/runledger/Runledger/v0.5.1/examples/incident-compare/before.json) and [after.json](https://raw.githubusercontent.com/runledger/Runledger/v0.5.1/examples/incident-compare/after.json) in an empty directory. The [website walkthrough](https://runledger.io/incident-replay#compare-captures) and [worked example](https://github.com/runledger/Runledger/blob/v0.5.1/examples/incident-compare/README.md) show how to interpret the two captures.
 
 ```sh
-python -m pip install "runledger==0.5.0"
+python -m pip install "runledger==0.5.1"
 runledger incident compare before.json after.json --expect-failure one-refund-per-order --out results --gate
 ```
 

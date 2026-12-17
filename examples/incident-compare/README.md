@@ -12,21 +12,21 @@ The two fictional exports describe the same approved refund request and timeout.
 ## Run the comparison
 
 Use an empty directory and an active Python 3.9+ environment. Save the two
-version-pinned captures as [before.json](https://raw.githubusercontent.com/runledger/Runledger/v0.5.0/examples/incident-compare/before.json) and
-[after.json](https://raw.githubusercontent.com/runledger/Runledger/v0.5.0/examples/incident-compare/after.json). You can also download them from the
+version-pinned captures as [before.json](https://raw.githubusercontent.com/runledger/Runledger/v0.5.1/examples/incident-compare/before.json) and
+[after.json](https://raw.githubusercontent.com/runledger/Runledger/v0.5.1/examples/incident-compare/after.json). You can also download them from the
 [website walkthrough](https://runledger.io/incident-replay#compare-captures).
 
 To install the CLI, fetch the example files, and run the comparison from a terminal:
 
 ```sh
-python -m pip install "runledger==0.5.0"
-python -c "from urllib.request import urlretrieve; urlretrieve('https://raw.githubusercontent.com/runledger/Runledger/v0.5.0/examples/incident-compare/before.json', 'before.json')"
-python -c "from urllib.request import urlretrieve; urlretrieve('https://raw.githubusercontent.com/runledger/Runledger/v0.5.0/examples/incident-compare/after.json', 'after.json')"
+python -m pip install "runledger==0.5.1"
+python -c "from urllib.request import urlretrieve; urlretrieve('https://raw.githubusercontent.com/runledger/Runledger/v0.5.1/examples/incident-compare/before.json', 'before.json')"
+python -c "from urllib.request import urlretrieve; urlretrieve('https://raw.githubusercontent.com/runledger/Runledger/v0.5.1/examples/incident-compare/after.json', 'after.json')"
 runledger incident compare before.json after.json --expect-failure one-refund-per-order --out results --gate
 ```
 
 If you already downloaded the files, skip the two download commands. In a
-`v0.5.0` source checkout, the same files are under `examples/incident-compare/`.
+`v0.5.1` source checkout, the same files are under `examples/incident-compare/`.
 
 The command should exit 0. Open `results/report.html` for the before/after rule outcomes, read `results/comparison.json` for their machine-readable equivalents, and collect `results/junit.xml` for the aggregate CI gate. For a failing control, supply `before.json` as both inputs and choose a fresh output directory. The original duplicate persists and the gate exits 1.
 
