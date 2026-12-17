@@ -37,3 +37,18 @@ def test_redacts_common_secret_patterns() -> None:
     assert aws_key not in redacted
     assert jwt not in redacted
     assert redacted.count("[REDACTED]") == 4
+
+
+def test_cached_keys_do_not_reuse_values_or_change_redaction() -> None:
+    payload = [
+        {"query": "first", "secret": "one", "tokens_out": 2},
+        {f"field-{i}": i for i in range(300)},
+        {"query": "Bearer abc.def", "secret": "two", "tokens_out": 3},
+    ]
+
+    redacted = redact(payload, cache_keys=True)
+
+    assert redacted == redact(payload)
+    assert redacted[0] == {"query": "first", "secret": "[REDACTED]", "tokens_out": 2}
+    assert redacted[-1] == {"query": "Bearer [REDACTED]", "secret": "[REDACTED]", "tokens_out": 3}
+    assert payload[-1]["secret"] == "two"

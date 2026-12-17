@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import re
-from typing import Any
+from functools import lru_cache
+from typing import Any, Callable
 
 _SENSITIVE_SUBSTRINGS = (
     "api_key",
@@ -47,17 +48,23 @@ def redact_text(text: str) -> str:
     return redacted
 
 
-def redact(value: Any) -> Any:
+def redact(value: Any, *, cache_keys: bool = False) -> Any:
+    # Cache classifications only for the duration of a batch, never values.
+    check_key = lru_cache(maxsize=256)(_is_sensitive_key) if cache_keys else _is_sensitive_key
+    return _redact(value, check_key)
+
+
+def _redact(value: Any, is_sensitive_key: Callable[[str], bool]) -> Any:
     if isinstance(value, dict):
         redacted: dict[str, Any] = {}
         for key, item in value.items():
-            if isinstance(key, str) and _is_sensitive_key(key):
+            if isinstance(key, str) and is_sensitive_key(key):
                 redacted[key] = "[REDACTED]"
             else:
-                redacted[key] = redact(item)
+                redacted[key] = _redact(item, is_sensitive_key)
         return redacted
     if isinstance(value, list):
-        return [redact(item) for item in value]
+        return [_redact(item, is_sensitive_key) for item in value]
     if isinstance(value, str):
         return redact_text(value)
     return value
