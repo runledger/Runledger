@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import json
 import os
+import re
 import shutil
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
@@ -13,6 +14,7 @@ import yaml
 from rich.console import Console
 from rich.table import Table
 
+from runledger import __version__
 from runledger.artifacts.junit import write_junit
 from runledger.artifacts.report import write_report
 from runledger.artifacts.run_log import write_run_log
@@ -75,7 +77,8 @@ def _posix_rel(path: Path, root: Path) -> str:
 def render_init_workflow(*, suite_rel: str, baseline_rel: str) -> str:
     """GitHub Actions workflow that replays the suite scaffolded by ``runledger init``."""
     for label, value in (("suite path", suite_rel), ("baseline path", baseline_rel)):
-        if any(char in value for char in '\n\r"'):
+        # Values appear inside both an inline YAML scalar and a double-quoted shell word.
+        if not value.isprintable() or any(char in value for char in '"$\\#:`'):
             raise ValueError(f"Unsafe {label} for workflow: {value!r}")
     lines = [
         "name: runledger",
@@ -93,7 +96,7 @@ def render_init_workflow(*, suite_rel: str, baseline_rel: str) -> str:
         "      - name: Install RunLedger",
         "        run: |",
         "          python -m pip install --upgrade pip",
-        "          python -m pip install runledger",
+        f"          python -m pip install runledger=={__version__}",
         "      - name: Run deterministic evals",
         f'        run: runledger run "{suite_rel}" --mode replay --baseline "{baseline_rel}"',
         "      - name: Upload artifacts",
@@ -107,9 +110,9 @@ def render_init_workflow(*, suite_rel: str, baseline_rel: str) -> str:
     return "\n".join(lines)
 
 
-def _write_unless_present(path: Path, content: str) -> bool:
-    """Write ``content`` when ``path`` is missing. Return True if the file was created."""
-    if path.exists():
+def _write_scaffold(path: Path, content: str, *, force: bool) -> bool:
+    """Write ``content`` if missing or explicitly requested. Return True if written."""
+    if path.exists() and not force:
         return False
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding="utf-8")
@@ -247,7 +250,27 @@ def init(
         console.print("[red]Node.js not found in PATH:[/red] install Node to use --language node")
         raise typer.Exit(code=1)
 
-    base_dir = Path(path).resolve()
+    # The name is a single portable path component on both the user's OS and CI.
+    if (
+        not suite
+        or suite != suite.strip()
+        or suite.endswith(".")
+        or any(char in suite for char in '/\\:*?"<>|')
+        or re.fullmatch(r"CON|PRN|AUX|NUL|(?:COM|LPT)[1-9]", suite.split(".")[0].upper())
+    ):
+        console.print("Invalid suite name. Use a single directory name.", style="red")
+        raise typer.Exit(code=1)
+
+    try:
+        requested = Path(path)
+        if requested.is_symlink() or (
+            os.name == "nt" and any(":" in part for part in requested.parts[1:])
+        ):
+            raise ValueError(f"Unsafe evals directory {requested}")
+        base_dir = requested.resolve()
+    except (OSError, RuntimeError, ValueError) as exc:
+        console.print(str(exc), style="red", markup=False)
+        raise typer.Exit(code=1)
     evals_dir = base_dir / suite
     cases_dir = evals_dir / "cases"
     cassettes_dir = evals_dir / "cassettes"
@@ -264,21 +287,6 @@ def init(
     project_root = base_dir.parent
     baseline_file = baselines_dir / f"{suite}.json"
     workflow_path = project_root / ".github" / "workflows" / "runledger.yml"
-    if evals_dir.exists() and not evals_dir.is_dir():
-        console.print(f"[red]Target exists and is not a directory:[/red] {evals_dir}")
-        raise typer.Exit(code=1)
-    if force:
-        if evals_dir.exists():
-            shutil.rmtree(evals_dir)
-        if baseline_file.exists():
-            baseline_file.unlink()
-        if workflow_path.exists():
-            workflow_path.unlink()
-
-    agent_dir.mkdir(parents=True, exist_ok=True)
-    cases_dir.mkdir(parents=True, exist_ok=True)
-    cassettes_dir.mkdir(parents=True, exist_ok=True)
-    baselines_dir.mkdir(parents=True, exist_ok=True)
 
     if language == "node":
         agent_text = (
@@ -435,19 +443,41 @@ def init(
     suite_path = evals_dir / "suite.yaml"
     created: list[Path] = []
     unchanged: list[Path] = []
-    for target, content in (
+    scaffold = (
         (agent_path, agent_text),
         (schema_path, schema_text),
         (cassette_path, cassette_text),
         (case_path, case_text),
         (suite_path, suite_text),
-    ):
-        if _write_unless_present(target, content):
+    )
+    # Check all destinations before changing any files, including on --force.
+    try:
+        workflow_text = render_init_workflow(
+            suite_rel=_posix_rel(evals_dir, project_root),
+            baseline_rel=_posix_rel(baseline_file, project_root),
+        )
+        targets = [target for target, _ in scaffold] + [baseline_file, workflow_path]
+        for target in targets:
+            if target.resolve() != target or target.is_symlink():
+                raise ValueError(f"Refusing to follow a link in scaffold path {target}")
+            if target.exists() and (not target.is_file() or target.stat().st_nlink > 1):
+                raise ValueError(f"Expected a regular file with no other links at {target}")
+            for parent in target.parents:
+                if parent == project_root:
+                    break
+                if parent.exists() and not parent.is_dir():
+                    raise ValueError(f"Expected a directory at {parent}")
+    except (OSError, RuntimeError, ValueError) as exc:
+        console.print(str(exc), style="red", markup=False)
+        raise typer.Exit(code=1)
+
+    for target, content in scaffold:
+        if _write_scaffold(target, content, force=force):
             created.append(target)
         else:
             unchanged.append(target)
 
-    if baseline_file.exists():
+    if baseline_file.exists() and not force:
         unchanged.append(baseline_file)
     else:
         try:
@@ -486,18 +516,10 @@ def init(
             raise typer.Exit(code=1)
         created.append(baseline_file)
 
-    if workflow_path.exists():
-        unchanged.append(workflow_path)
-    else:
-        suite_rel = _posix_rel(evals_dir, project_root)
-        baseline_rel = _posix_rel(baseline_file, project_root)
-        try:
-            workflow_text = render_init_workflow(suite_rel=suite_rel, baseline_rel=baseline_rel)
-        except ValueError as exc:
-            console.print(f"[red]{exc}[/red]")
-            raise typer.Exit(code=1)
-        _write_unless_present(workflow_path, workflow_text)
+    if _write_scaffold(workflow_path, workflow_text, force=force):
         created.append(workflow_path)
+    else:
+        unchanged.append(workflow_path)
 
     cwd = Path.cwd()
 

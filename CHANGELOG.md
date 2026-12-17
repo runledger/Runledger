@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.1] - 2026-12-16
+
+### Fixed
+
+- `runledger init --force` refreshes only files managed by the starter. Additional cases, notes and other files stay in place. The command checks target paths before it writes.
+- Generated CI workflows install the same RunLedger version that created them. The GitHub Action retries a pinned package install while a release propagates to PyPI.
+- HTML case details omit unreported token and cost metrics and show the step count when present, including zero.
+- The troubleshooting guide describes the built-in redaction behavior. The README includes checkout instructions for the offline Pydantic AI and LangGraph examples.
+
 ## [0.5.0] - 2026-11-29
 
 ### Added

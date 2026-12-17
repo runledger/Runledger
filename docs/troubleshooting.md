@@ -41,5 +41,8 @@ Symptoms:
 
 Fix:
 
-- Avoid naming output fields with sensitive key names (token, password, api_key).
-- If needed, adjust redaction rules to whitelist safe fields.
+RunLedger replaces values under sensitive keys such as `password`, `access_token` and `api_key`. It also masks recognized credential patterns in strings. These rules are built in and have no field allowlist.
+
+- Keep credentials out of fixtures and logs.
+- If a non-sensitive field matches a rule, choose a more descriptive name. For example, use `tokens_used` for a model usage count instead of `token_count`.
+- Regenerate the affected artifacts and check them before sharing.

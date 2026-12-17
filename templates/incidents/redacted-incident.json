@@ -2,19 +2,19 @@
   "schema_version": 1,
   "kind": "runledger.production-incident",
   "incident": {
-    "id": "incident-08b00f0958deec81",
+    "id": "incident-487e5f96ffaf3daf",
     "input": {
-      "order_id": "<redacted:identifier:67d26b89bb2ffe40abe6d5f79b1c7f62>",
+      "order_id": "<redacted:identifier:4d8cf3a24d4f6e0f7395c9ed994bff6b>",
       "customer": {
-        "name": "<redacted:personal:2657fbf20bcbb10f680a3ca9564225b8>",
-        "email": "<redacted:personal:1db7dfa65709ee887c214a6b7833e946>",
-        "phone": "<redacted:personal:9806fe5c59e42c633dcabb14d069fea7>"
+        "name": "<redacted:personal:9b001443d40904045bf035bdbc69f1d5>",
+        "email": "<redacted:personal:c1a5e0671e0b66593d5db698cd1bac35>",
+        "phone": "<redacted:personal:bf1093315e633cad6d4ff9a9c7725f8c>"
       },
-      "authorization": "<redacted:secret:298cbd10212f9c4e080cb950eeb79591>",
-      "request": "<redacted:freeform:2428893e0e3130eae21ecec4f813fd3d>",
+      "authorization": "<redacted:secret:1c642455ffc1ca0f83fbd50add506bb0>",
+      "request": "<redacted:freeform:dca306823f9ecc149bc0f2ea83c15472>",
       "retry_keys": [
-        "<redacted:identifier:827aedd76f983cbcf1019477c1bc4969>",
-        "<redacted:identifier:bf9bee0f6bda8ea39618211795a30b42>"
+        "<redacted:identifier:b95dc2f198a7c6b9b4a5a68fe32575a6>",
+        "<redacted:identifier:349ed9e2acd96d5ed8f54b9ae65cfbc3>"
       ]
     },
     "events": [
@@ -23,7 +23,7 @@
         "call_id": "c1",
         "name": "lookup_order",
         "args": {
-          "order_id": "<redacted:identifier:67d26b89bb2ffe40abe6d5f79b1c7f62>"
+          "order_id": "<redacted:identifier:4d8cf3a24d4f6e0f7395c9ed994bff6b>"
         }
       },
       {
@@ -31,7 +31,7 @@
         "call_id": "c1",
         "ok": true,
         "result": {
-          "order_id": "<redacted:identifier:67d26b89bb2ffe40abe6d5f79b1c7f62>",
+          "order_id": "<redacted:identifier:4d8cf3a24d4f6e0f7395c9ed994bff6b>",
           "amount_cents": 4900,
           "currency": "USD"
         },
@@ -42,10 +42,10 @@
         "call_id": "c2",
         "name": "issue_refund",
         "args": {
-          "order_id": "<redacted:identifier:67d26b89bb2ffe40abe6d5f79b1c7f62>",
+          "order_id": "<redacted:identifier:4d8cf3a24d4f6e0f7395c9ed994bff6b>",
           "amount_cents": 4900,
           "currency": "USD",
-          "idempotency_key": "<redacted:identifier:827aedd76f983cbcf1019477c1bc4969>"
+          "idempotency_key": "<redacted:identifier:b95dc2f198a7c6b9b4a5a68fe32575a6>"
         }
       },
       {
@@ -53,8 +53,8 @@
         "call_id": "c2",
         "effect": {
           "type": "refund",
-          "order_id": "<redacted:identifier:67d26b89bb2ffe40abe6d5f79b1c7f62>",
-          "refund_id": "<redacted:identifier:4430c95bde71715874afac9b77e3e3e8>",
+          "order_id": "<redacted:identifier:4d8cf3a24d4f6e0f7395c9ed994bff6b>",
+          "refund_id": "<redacted:identifier:283a8dad75436583ff0da4a5732ca1d2>",
           "amount_cents": 4900,
           "currency": "USD"
         }
@@ -71,10 +71,10 @@
         "call_id": "c3",
         "name": "issue_refund",
         "args": {
-          "order_id": "<redacted:identifier:67d26b89bb2ffe40abe6d5f79b1c7f62>",
+          "order_id": "<redacted:identifier:4d8cf3a24d4f6e0f7395c9ed994bff6b>",
           "amount_cents": 4900,
           "currency": "USD",
-          "idempotency_key": "<redacted:identifier:bf9bee0f6bda8ea39618211795a30b42>"
+          "idempotency_key": "<redacted:identifier:349ed9e2acd96d5ed8f54b9ae65cfbc3>"
         }
       },
       {
@@ -82,8 +82,8 @@
         "call_id": "c3",
         "effect": {
           "type": "refund",
-          "order_id": "<redacted:identifier:67d26b89bb2ffe40abe6d5f79b1c7f62>",
-          "refund_id": "<redacted:identifier:b8fa7e5dfe987e854b38ce531ec10c79>",
+          "order_id": "<redacted:identifier:4d8cf3a24d4f6e0f7395c9ed994bff6b>",
+          "refund_id": "<redacted:identifier:7cb508b4df2a4fb0b72b37322a1b697f>",
           "amount_cents": 4900,
           "currency": "USD"
         }
@@ -93,7 +93,7 @@
         "call_id": "c3",
         "ok": true,
         "result": {
-          "refund_id": "<redacted:identifier:b8fa7e5dfe987e854b38ce531ec10c79>",
+          "refund_id": "<redacted:identifier:7cb508b4df2a4fb0b72b37322a1b697f>",
           "status": "refunded"
         },
         "error": null
@@ -102,8 +102,8 @@
         "type": "final_output",
         "output": {
           "status": "refunded",
-          "order_id": "<redacted:identifier:67d26b89bb2ffe40abe6d5f79b1c7f62>",
-          "refund_id": "<redacted:identifier:b8fa7e5dfe987e854b38ce531ec10c79>"
+          "order_id": "<redacted:identifier:4d8cf3a24d4f6e0f7395c9ed994bff6b>",
+          "refund_id": "<redacted:identifier:7cb508b4df2a4fb0b72b37322a1b697f>"
         }
       }
     ],
@@ -166,6 +166,6 @@
     "redaction": "review required; content transformations can change agent behavior"
   },
   "integrity": {
-    "sha256": "f4631b02f56a263de5a1e867f405694ea9544be2e798df8514f8677cc3f079b9"
+    "sha256": "b81f3aff2369862484411d4ed47fd2238c11a085c8dc9fb515f8da720a38e1a7"
   }
 }

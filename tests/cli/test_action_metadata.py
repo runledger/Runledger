@@ -9,7 +9,7 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-EXPECTED_RELEASE = "0.5.0"
+EXPECTED_RELEASE = "0.5.1"
 
 
 def _usable_bash() -> str:
@@ -137,3 +137,42 @@ printf '%s' "${artifacts}"
             check=True,
         )
         assert result.stdout == expected
+
+
+@pytest.mark.parametrize(
+    "package,failures,attempts,status",
+    [
+        ("runledger==1.2.3", 0, 1, 0),
+        ("runledger==1.2.3", 2, 3, 0),
+        ("runledger==1.2.3", 5, 4, 1),
+        (".", 1, 1, 1),
+    ],
+)
+def test_pinned_install_retries_are_bounded(
+    package: str, failures: int, attempts: int, status: int
+) -> None:
+    action = yaml.safe_load((ROOT / "action.yml").read_text(encoding="utf-8"))
+    install = next(step for step in action["runs"]["steps"] if step["name"] == "Install RunLedger")
+    stubs = r"""
+attempt=0
+python() {
+  if [[ "$*" == "-m pip install --upgrade pip" ]]; then return 0; fi
+  echo "install ${!#}"
+  attempt=$((attempt + 1))
+  ((attempt > FAILURES))
+}
+sleep() { echo "delay $1"; }
+"""
+    result = subprocess.run(
+        [_usable_bash(), "-eo", "pipefail", "-c", stubs + install["run"]],
+        env=os.environ.copy() | {"RUNLEDGER_PACKAGE": package, "FAILURES": str(failures)},
+        text=True,
+        capture_output=True,
+        timeout=10,
+        check=False,
+    )
+    assert result.returncode == status, result.stdout + result.stderr
+    lines = result.stdout.splitlines()
+    assert lines.count(f"install {package}") == attempts
+    delays = [line for line in lines if line.startswith("delay ")]
+    assert delays == ["delay 5", "delay 15", "delay 30"][: attempts - 1]
