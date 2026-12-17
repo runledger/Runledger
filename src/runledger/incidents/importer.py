@@ -138,6 +138,18 @@ def import_incident(path: Path, *, format: str = "canonical", case: str | None =
     else:
         raise IncidentError("Unsupported import format")
     sanitized, report = redact_incident(normalized, extra_paths=extra_paths)
+    # Redaction can collapse a numeric ID and a text ID to the same alias.
+    # Never seal a bundle if that would change a recorded effect match.
+    match_rules = [rule for rule in normalized["assertions"] if rule["type"] == "effect_matches"]
+    if match_rules:
+        from .replay import evaluate_incident
+
+        def outcomes(data: dict) -> list[str]:
+            checks = evaluate_incident({**data, "assertions": match_rules})["assertions"]
+            return [check["status"] for check in checks]
+
+        if outcomes(normalized) != outcomes(sanitized):
+            raise IncidentError("Redaction would change an effect match. Check field types in the export.")
     # Fields outside the normalized schema are discarded before redaction.
     report = {**report, "metadata_exported": False, "review_required": True,
               "source_format": format, "raw_source_copied": False,

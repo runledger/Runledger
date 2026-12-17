@@ -119,6 +119,15 @@ def validate_rules(rules: Any) -> list[dict]:
                     raise IncidentError("Effect count limits must be bounded nonnegative integers")
             if rule.get("min", 0) > rule["max"]:
                 raise IncidentError("Effect count minimum exceeds maximum")
+        elif kind == "effect_matches":
+            _fields(rule, {"id", "type", "effect_type", "input_fields", "output_fields"})
+            _name(rule["effect_type"])
+            for key in ("input_fields", "output_fields"):
+                fields = rule[key]
+                if (not isinstance(fields, list) or not 1 <= len(fields) <= 30
+                        or not all(isinstance(field, str) and FIELD.fullmatch(field) for field in fields)
+                        or len(set(fields)) != len(fields)):
+                    raise IncidentError("Effect field lists must contain 1 to 30 unique identifiers")
         elif kind == "output_equals":
             _fields(rule, {"id", "type", "path", "value"})
             pointer = rule["path"]

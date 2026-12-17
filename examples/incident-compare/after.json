@@ -14,6 +14,7 @@
   "assertions": [
     {"id": "one-refund-per-order", "type": "effect_count", "effect_type": "refund", "group_by": "order_id", "min": 1, "max": 1},
     {"id": "refund-status", "type": "output_equals", "path": "/status", "value": "refunded"},
-    {"id": "has-receipt", "type": "required_output", "fields": ["refund_id"]}
+    {"id": "refund-matches-request", "type": "effect_matches", "effect_type": "refund",
+     "input_fields": ["order_id", "amount_cents", "currency"], "output_fields": ["refund_id"]}
   ]
 }

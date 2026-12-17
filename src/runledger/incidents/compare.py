@@ -33,9 +33,9 @@ def _rule_results(original: dict, candidate: dict) -> list[dict]:
         row = {"id": first["id"], "type": first["type"]}
         for side, check in (("before", first), ("after", second)):
             row[side] = check["status"]
-            if check["type"] == "effect_count":
+            if check["type"] in {"effect_count", "effect_matches"}:
                 row[side + "_effects"] = check["actual"]["total"]
-                if check["actual"]["missing_group"]:
+                if check["actual"].get("missing_group"):
                     row[side] = "inconclusive"
         rows.append(row)
     return rows
@@ -76,7 +76,7 @@ def compare_captures(before: Path, after: Path, expect_failure: str) -> dict:
         if not result["before"]["completed"] or not result["after"]["completed"]:
             status, reason = "failed", "Both captures must finish with a final output."
         elif any("inconclusive" in (rule["before"], rule["after"]) for rule in result["rules"]):
-            status, reason = "inconclusive", "An effect-count rule lacks a complete ledger or a required grouping value."
+            status, reason = "inconclusive", "An effect rule lacks a complete ledger or required field evidence."
         elif target["before"] != "fail":
             status, reason = "failed", "The selected rule already passed in the before capture."
         elif any(rule["after"] != "pass" for rule in result["rules"]):

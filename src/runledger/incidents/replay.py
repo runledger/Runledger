@@ -49,6 +49,35 @@ def _pointer(value: Any, path: str) -> Any:
     return value
 
 
+def _match_effect(rule: dict, incident: dict, matching: list[dict], output: dict | None) -> tuple[str, str]:
+    """Only return value-free diagnostics, even for an untrusted replay output."""
+    if incident.get("effects_complete") is not True:
+        return "inconclusive", "A complete captured effect ledger is required."
+
+    def present(value: Any) -> bool:
+        # Require exact scalar evidence. Use integer minor units for money.
+        return type(value) in (int, bool) or (isinstance(value, str) and bool(value.strip()))
+
+    inputs = incident["input"]
+    if any(not present(inputs.get(key)) for key in rule["input_fields"]):
+        return "inconclusive", "Required task input evidence is missing or invalid."
+    for effect in matching:
+        if any(not present(effect.get(key)) for key in rule["input_fields"]):
+            return "inconclusive", "Required evidence is missing or invalid in the recorded effect."
+        if any(not isinstance(effect.get(key), str) or not effect[key].strip()
+               for key in rule["output_fields"]):
+            return "inconclusive", "The recorded effect lacks a nonempty receipt field."
+    if len(matching) != 1:
+        return "fail", "Expected exactly one recorded effect of the declared type."
+    effect = matching[0]
+    if any(type(effect[key]) is not type(inputs[key]) or effect[key] != inputs[key]
+           for key in rule["input_fields"]):
+        return "fail", "The recorded effect does not match the task input."
+    if output is None or any(output.get(key) != effect[key] for key in rule["output_fields"]):
+        return "fail", "The final output does not match the recorded receipt."
+    return "pass", "One recorded effect matches the task input and final receipt."
+
+
 def evaluate_incident(incident: dict) -> dict:
     """Evaluate declared rules against captured effects and structured output.
 
@@ -70,8 +99,16 @@ def evaluate_incident(incident: dict) -> dict:
     for rule in incident["assertions"]:
         kind = rule["type"]
         inconclusive = False
-        if kind == "effect_count":
+        if kind in {"effect_count", "effect_matches"}:
             matching = [effect for effect in effects if effect.get("type") == rule["effect_type"]]
+        if kind == "effect_matches":
+            status, detail = _match_effect(rule, incident, matching, output)
+            passed = status == "pass"
+            inconclusive = status == "inconclusive"
+            expected = {"total": 1, "input_fields": list(rule["input_fields"]),
+                        "output_fields": list(rule["output_fields"])}
+            actual = {"total": len(matching)}
+        elif kind == "effect_count":
             grouped = rule.get("group_by")
             missing_group = False
             counts: dict[str, int] = {}
@@ -352,7 +389,8 @@ def replay_incident(incident: dict, command: list[str], timeout_s: float = 5.0) 
             evaluation_events.append({"type": "final_output", "output": actual_output})
         if actual_error is not None:
             evaluation_events.append({"type": "task_error", "message": "agent_error"})
-    observed = evaluate_incident({"events": evaluation_events, "assertions": incident["assertions"],
+    observed = evaluate_incident({"input": incident["input"], "events": evaluation_events,
+                                  "assertions": incident["assertions"],
                                   "effects_complete": incident.get("effects_complete") is True
                                   and consumed == len(transactions)})
     if not matched:
