@@ -365,15 +365,15 @@ _REPORT_TEMPLATE = """<!doctype html>
         textElement("span", `Status: ${item.status}`, "badge"),
         textElement("span", `Assertions: ${item.assertions?.failed ?? 0}/${item.assertions?.total ?? 0}`, "badge")
       );
-      document.getElementById("case-metrics").replaceChildren(
+      const caseMetrics = document.getElementById("case-metrics");
+      caseMetrics.replaceChildren(
         metricLine("Wall: ", textElement("strong", item.wall_ms), " ms"),
         metricLine("Tool calls: ", textElement("strong", item.tool_calls),
-          " • errors: ", textElement("strong", item.tool_errors)),
-        metricLine("Tokens in/out: ", textElement("strong", item.tokens_in ?? "n/a"),
-          " / ", textElement("strong", item.tokens_out ?? "n/a")),
-        metricLine("Cost USD: ", textElement("strong", item.cost_usd ?? "n/a"),
-          " • Steps: ", textElement("strong", item.steps ?? "n/a"))
+          " • errors: ", textElement("strong", item.tool_errors))
       );
+      if (item.steps != null) {
+        caseMetrics.append(metricLine("Steps: ", textElement("strong", item.steps)));
+      }
       const failure = item.failure_reason || "None";
       document.getElementById("case-failure").replaceChildren(
         metricLine("Failure: ", textElement("strong", failure))
