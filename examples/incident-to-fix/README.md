@@ -3,7 +3,7 @@
 Run with Python 3.9 or later in a fresh virtual environment:
 
 ```sh
-python -m pip install "runledger==0.5.1"
+python -m pip install "runledger==0.6.0"
 runledger incident verify-fix --out results
 ```
 

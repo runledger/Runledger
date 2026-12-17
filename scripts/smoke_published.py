@@ -342,9 +342,23 @@ def check_installed_incident_compare(python, *, project, env, result):
                 and len(junit.findall("testcase")) == 1 and len(junit.findall(".//failure")) == exit_code
                 and not junit.findall(".//error"), "Aggregate comparison JUnit disagrees with the gate")
 
+    # A single refund with the wrong amount must fail the field match alone.
+    wrong = json.loads((directory / "after.json").read_text(encoding="utf-8"))
+    effect = next(event["effect"] for event in wrong["events"] if event["type"] == "business_effect")
+    effect["amount_cents"] = 1
+    (directory / "wrong.json").write_text(json.dumps(wrong), encoding="utf-8")
+    rejected = execute([executable, "incident", "compare", "before.json", "wrong.json",
+                        "--expect-failure", rule, "--out", "wrong", "--gate"], cwd=directory, env=env)
+    require(rejected.returncode == 1, "A one-cent refund must fail the $73 comparison")
+    report = json.loads((directory / "wrong/comparison.json").read_text(encoding="utf-8"))
+    outcomes = {item["id"]: item["after"] for item in report["rules"]}
+    require(report["status"] == "failed" and outcomes[rule] == "pass"
+            and outcomes["refund-matches-request"] == "fail",
+            "Expected a field mismatch even though exactly one refund was recorded")
+
     result["checks"].append({"name": "installed_incident_compare", "passed": True,
                              "original_refunds": 2, "candidate_refunds": 1, "refund_cents": 7300,
-                             "unchanged_capture_exit_code": 1})
+                             "unchanged_capture_exit_code": 1, "wrong_amount_exit_code": 1})
 
 
 def check_action_and_incident_features(python, *, project, env, result):
