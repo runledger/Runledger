@@ -178,7 +178,7 @@ integrations and their observed continued use.
 - `baselines/demo.json` — baseline from that passing run
 - `.github/workflows/runledger.yml` — pull-request workflow that runs the same command
 
-A second `runledger init` leaves those files unchanged. `--force` regenerates them. `runledger init --language node` writes a Node agent for the same suite. `init` writes the baseline only when that example agent passes.
+The generated workflow pins the RunLedger version you used to create it. Running `runledger init` again leaves existing files unchanged. `--force` regenerates the starter files, baseline, and workflow while preserving other files in the suite. `runledger init --language node` writes a Node agent for the same suite. `init` writes the baseline only when that example agent passes.
 
 The demo exits non-zero unless all three of these hold:
 
@@ -207,13 +207,20 @@ Page copy for runledger.io lives in `docs/site-quickstart.md`.
 
 ## Examples
 
-[Pydantic AI](examples/pydantic-ai/README.md) and [LangGraph](examples/langgraph/README.md) each run a real framework agent whose tool calls go through the JSONL protocol. Replay uses a committed cassette and the framework's fake model, so those runs do not need an API key. A model call outside that protocol still runs live.
+[Pydantic AI](https://github.com/runledger/Runledger/blob/main/examples/pydantic-ai/README.md) and [LangGraph](https://github.com/runledger/Runledger/blob/main/examples/langgraph/README.md) each run a real framework agent whose tool calls go through the JSONL protocol. Replay uses a committed cassette and the framework's fake model, so those runs do not need an API key. A model call outside that protocol still runs live.
+
+Use Python 3.11 or later and a fresh virtual environment for each framework. Get the examples from `main` and follow the installation and replay commands in the corresponding guide above.
+
+```bash
+git clone --branch main --depth 1 https://github.com/runledger/Runledger.git runledger-frameworks
+cd runledger-frameworks
+```
 
 ## Verify setup and regression coverage
 
 RunLedger includes `runledger doctor` for static setup checks and an optional replay probe, plus `runledger verify` for repeated passing runs, explicit regression checks, and recovery checks.
 
-The wheel installs the CLI; repository examples require a checkout of the `v0.5.0` tag. To try the self-contained Python example:
+The wheel installs the CLI. To verify the self-contained Python example, check out the matching release and run the following commands.
 
 ```bash
 git clone --branch v0.5.0 --depth 1 https://github.com/runledger/Runledger.git runledger-examples

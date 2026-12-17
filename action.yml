@@ -56,7 +56,17 @@ runs:
         RUNLEDGER_PACKAGE: ${{ inputs.package }}
       run: |
         python -m pip install --upgrade pip
-        python -m pip install "${RUNLEDGER_PACKAGE}"
+        # A new release may not be visible on every PyPI mirror yet.
+        if [[ "$RUNLEDGER_PACKAGE" == runledger==* ]]; then
+          for delay in 5 15 30; do
+            if python -m pip install --no-cache-dir "$RUNLEDGER_PACKAGE"; then
+              exit 0
+            fi
+            echo "::notice::Retrying pinned RunLedger install in $delay seconds"
+            sleep "$delay"
+          done
+        fi
+        python -m pip install "$RUNLEDGER_PACKAGE"
     - name: Run evals
       id: run
       shell: bash
