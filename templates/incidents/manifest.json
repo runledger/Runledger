@@ -5,21 +5,21 @@
     "src/runledger/incidents/__init__.py": "e36a93c8596eeae08094d3a42c76b5c0217d7ade967df451c18c34879d88c13a",
     "src/runledger/incidents/artifacts.py": "ecb38fc1a15b628675a6e8ab360a4bca7cb9bf6e3471a711f1557d676e8e135b",
     "src/runledger/incidents/cli.py": "536d770eac8d1ec1fc8c4b48e9604f1d71e411a9e360ccf8743c66f29bbb956c",
-    "src/runledger/incidents/compare.py": "4d75b2669549ae3549e7442a405fdb6d1edba41e2466842bdfbf6eb1f95eab9b",
+    "src/runledger/incidents/compare.py": "b8322cb34899c9defacb695826b4c0e7e8d5780bb25bdf32da6bb8f6074a8e64",
     "src/runledger/incidents/comparison_report.py": "8ecc9afdc72044554fc6d41c0a0150263072a62add2ef7c2139ae358e798ca58",
-    "src/runledger/incidents/importer.py": "bd76eb42ee653d43afb8216bd5c9124db62f5dc51f48ac5d7bc6be7ba39d5f40",
-    "src/runledger/incidents/redaction.py": "67d4f75bb3a01ddea2b451198e0714525c96ee195f6d44dd35e722c50a0ac3a6",
-    "src/runledger/incidents/replay.py": "091532a1b778c8257bb0095fa0742abc555796b942af169989904c37e333f48b",
-    "src/runledger/incidents/schema.py": "83c11749972328428e3cafd93c86c3b6fb9fe6cf9fe0d3176e42129a37b36cfa",
+    "src/runledger/incidents/importer.py": "909baacf6f57015ea154161caae2a6fe04bbd2c1bc1953f97b7b46213ba5703a",
+    "src/runledger/incidents/redaction.py": "291b05bb1c78aca0d27674d7b83733f9a167036839afa75fc16a91a23c2669a0",
+    "src/runledger/incidents/replay.py": "b57b0dad1a199fd41ba3edbd166a0f4fd23b580426f149d11f9f92ceb3c3a60a",
+    "src/runledger/incidents/schema.py": "94708ddd19580d749622547d1e77899a3ed4f2f770186b891c58ad7c6ec4ccc3",
     "src/runledger/incidents/verify_fix.py": "554d9b5d207d93176cc36dffac2c5b612084df924709a7e6d2275fa15b5a109c",
     "src/runledger/incidents/refund_example/production-example.json": "dbd62c80e307269a87b9f13a7a7339fc58dfa574b6051c2848384247ea722c23",
     "src/runledger/incidents/refund_example/replay_agent.py": "6396ccfea569dbd5ad2f28c6aa0f4ac9b3578cbd7dec3f66c07530aa53bdaa57",
-    "docs/production-incidents.md": "6bc939ef45f6b44ecfa24b58044442c63f2b7b7a6b2c43c9e316e82880f84b28"
+    "docs/production-incidents.md": "2572f89d3b2ca34dc4d1c13bc831c308082df77056284a678f502a9aefa6ef39"
   },
   "files": {
-    "demo.json": "8ab2ab33ee6658f1ec4d2279308a7aed621362ce04686e73a570574751181c63",
-    "redacted-incident.json": "d9bede7c4a4a8c2d4c781cbc151fbb4dd0e307e91accd666377ad62322409fe8",
+    "demo.json": "c7006f71f8ea2ad649fc4f315e07fd670796176db74f663c5d6a449090baa6e1",
+    "redacted-incident.json": "221c70e2044d65f62ad23f4fd914d56f7d64e34c125b5bee5a54f8df81e64a13",
     "production-example.json": "dbd62c80e307269a87b9f13a7a7339fc58dfa574b6051c2848384247ea722c23",
-    "README.md": "6bc939ef45f6b44ecfa24b58044442c63f2b7b7a6b2c43c9e316e82880f84b28"
+    "README.md": "2572f89d3b2ca34dc4d1c13bc831c308082df77056284a678f502a9aefa6ef39"
   }
 }

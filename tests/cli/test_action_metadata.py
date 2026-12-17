@@ -9,7 +9,7 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-EXPECTED_RELEASE = "0.5.1"
+EXPECTED_RELEASE = "0.6.0"
 
 
 def _usable_bash() -> str:

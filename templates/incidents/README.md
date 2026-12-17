@@ -115,7 +115,7 @@ For a refund, an effect might be:
 Only set `effects_complete: true` when your export includes the complete relevant
 audit ledger. A successful response does not prove an effect committed; a timeout
 does not prove it failed. RunLedger never synthesizes effects from tool responses.
-Without a complete ledger, effect-count checks are **inconclusive** and fail the
+Without a complete ledger, effect checks are **inconclusive** and fail the
 gate. Completeness is your exporter declaration, not independently verified by
 RunLedger.
 
@@ -166,6 +166,7 @@ Imported bundles are data only and never choose or execute an agent command.
 | Rule | Fields | Check |
 | --- | --- | --- |
 | `effect_count` | `effect_type`, `max`, optional `min` and `group_by` | Number of captured effects, optionally per top-level effect field |
+| `effect_matches` | `effect_type`, `input_fields`, `output_fields` | Exactly one recorded effect of that type matches the request and final receipt |
 | `output_equals` | `path`, `value` | Exact typed value at an output JSON Pointer |
 | `required_output` | `fields` | Required top-level output keys are present |
 | `must_call` | `tools` | Every named tool appears in the captured calls (does not require success or order) |
@@ -183,21 +184,53 @@ For example, this rule detects the duplicate refund in the public example:
 {"id":"one-refund-per-order","type":"effect_count","effect_type":"refund","group_by":"order_id","min":1,"max":1}
 ```
 
+### Match an audited effect to the request and receipt
+
+RunLedger 0.6.0 adds the opt-in `effect_matches` rule. Existing assertions keep
+their original behavior. In particular, `required_output` checks only that keys
+exist, so a null value satisfies that rule.
+
+```json
+{
+  "id": "refund-matches-request",
+  "type": "effect_matches",
+  "effect_type": "refund",
+  "input_fields": ["order_id", "amount_cents", "currency"],
+  "output_fields": ["refund_id"]
+}
+```
+
+This rule requires exactly one committed refund across the whole capture, even
+if a second refund belongs to another order. Other effect types are ignored.
+Each list names 1–30 unique top-level fields on the recorded effect.
+
+- `input_fields` must match the same keys in the task input in both value and
+  type. Use nonblank text, booleans, or integers. Record money in integer minor
+  units such as cents.
+- `output_fields` must contain nonblank text on the effect. The final output
+  must return those same strings. A missing, null, or different final receipt fails.
+- Missing or invalid input or audit evidence makes the check inconclusive.
+  With complete evidence, zero refunds, multiple refunds, or any mismatch
+  fail the rule. Both outcomes block a gated comparison.
+- Import rejects a capture if redaction changes the result of this rule, for
+  example when a numeric ID and its string form would receive the same alias.
+  For a comparison, use the two raw exports.
+
 ## Compare two recorded runs
 
-RunLedger 0.5.1 adds `incident compare` for two separately captured runs. After a timeout, a candidate agent can look up a payment while the original agent issues a second refund. In the fictional example, both agents report success. The original ledger records two $73 refunds, and the candidate ledger records one.
+RunLedger 0.5.0 adds `incident compare` for two separately captured runs. After a timeout, a candidate agent can look up a payment while the original agent issues a second refund. In the fictional example, both agents report success. The original ledger records two $73 refunds, and the candidate ledger records one. The updated example uses `effect_matches` to check the order, amount, currency, and receipt and requires RunLedger 0.6.0 or later.
 
-Save the version-pinned [before.json](https://raw.githubusercontent.com/runledger/Runledger/v0.5.1/examples/incident-compare/before.json) and [after.json](https://raw.githubusercontent.com/runledger/Runledger/v0.5.1/examples/incident-compare/after.json) in an empty directory. The [website walkthrough](https://runledger.io/incident-replay#compare-captures) and [worked example](https://github.com/runledger/Runledger/blob/v0.5.1/examples/incident-compare/README.md) show how to interpret the two captures.
+Save the version-pinned [before.json](https://raw.githubusercontent.com/runledger/Runledger/v0.6.0/examples/incident-compare/before.json) and [after.json](https://raw.githubusercontent.com/runledger/Runledger/v0.6.0/examples/incident-compare/after.json) in an empty directory. The [website walkthrough](https://runledger.io/incident-replay#compare-captures) and [worked example](https://github.com/runledger/Runledger/blob/v0.6.0/examples/incident-compare/README.md) show how to interpret the two captures.
 
 ```sh
-python -m pip install "runledger==0.5.1"
+python -m pip install "runledger==0.6.0"
 runledger incident compare before.json after.json --expect-failure one-refund-per-order --out results --gate
 ```
 
 To check your own raw version-1 incident exports:
 
 1. Run the original policy and the candidate separately under the same controlled conditions. Reset external state and apply the same task and fault. Export the structured input, complete assertion definitions, ordered events, and terminal output from each run.
-2. Capture committed effects independently for each policy. For an effect-count rule, set `effects_complete` only when that run's provider audit ledger covers the relevant effects. A timeout or a successful tool response alone cannot establish the count.
+2. Capture committed effects independently for each policy. For either effect rule, set `effects_complete` only when that run's provider audit ledger covers the relevant effects. A timeout or a successful tool response alone cannot establish the count.
 3. Name the rule that you expect to fail in the original. Both runs must reach a final output. A passing comparison requires that recorded failure and a candidate that satisfies every rule. The captures must have the same typed task input and full rule definitions. The rule order may differ. Changes to those inputs or to a rule threshold make the captures incomparable.
 
 Use the raw exports directly. Independently redacted incident bundles contain different aliases and cannot serve as comparison inputs. Raw payloads are used locally to check comparability. The reports omit task input values and event payloads. Rule IDs appear in the reports, so use labels such as `one-refund-per-order` that are suitable for your CI audience. RunLedger reads both captures without executing an adapter. The test owner establishes equivalent environments, fault timing, and audit coverage.

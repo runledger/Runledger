@@ -38,11 +38,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: evals
-        uses: runledger/Runledger@v0.5.1
+        uses: runledger/Runledger@v0.6.0
         with:
           path: ./evals/demo
           mode: replay
-          package: runledger==0.5.1
+          package: runledger==0.6.0
 ```
 
 A failing run fails the job. The step sets `result` (`pass` or `fail`), `exit-code`, and `artifacts-path`. `suite.yaml` from `init` sets `baseline_path` to `baselines/demo.json`, so this compares against that baseline without a `baseline` input. `.github/workflows/readme-quickstart.yml` runs the three commands above and then this action on pull requests. `.github/workflows/action-self-test.yml` calls the action in the checkout with `uses: ./`.
@@ -54,8 +54,8 @@ This does not run an agent. It grades a fictional export that committed two refu
 ```bash
 python3 -m venv .venv
 . .venv/bin/activate
-python3 -m pip install "runledger==0.5.1"
-curl -fsSL -o production-example.json https://raw.githubusercontent.com/runledger/Runledger/v0.5.1/examples/incidents/production-example.json
+python3 -m pip install "runledger==0.6.0"
+curl -fsSL -o production-example.json https://raw.githubusercontent.com/runledger/Runledger/v0.6.0/examples/incidents/production-example.json
 runledger incident import production-example.json --out imported
 runledger incident inspect imported/incident.json --out inspection --gate
 echo "exit:$?"
@@ -74,31 +74,36 @@ Regenerate the GIF at the top with `scripts/record_refund_demo.sh`. That script 
 
 ## Compare two captures from your own agent
 
-RunLedger 0.5.1 compares an original failure and a separately recorded candidate
+RunLedger 0.6.0 compares an original failure and a separately recorded candidate
 run against the same task input and business rules. In the fictional $73 refund
 example, both agents report success. The original payment ledger records two
 refunds, and the candidate ledger records one.
 
-Save [before.json](https://raw.githubusercontent.com/runledger/Runledger/v0.5.1/examples/incident-compare/before.json)
-and [after.json](https://raw.githubusercontent.com/runledger/Runledger/v0.5.1/examples/incident-compare/after.json) in an empty directory.
+The `effect_matches` assertion also checks that the one refund is for the
+requested order, amount and currency. The agent must return the same nonempty
+refund ID that the ledger recorded. A one-cent refund would pass the count
+check and fail this rule.
+
+Save [before.json](https://raw.githubusercontent.com/runledger/Runledger/v0.6.0/examples/incident-compare/before.json)
+and [after.json](https://raw.githubusercontent.com/runledger/Runledger/v0.6.0/examples/incident-compare/after.json) in an empty directory.
 In a Python 3.9+ environment, run:
 
 ```sh
-python -m pip install "runledger==0.5.1"
+python -m pip install "runledger==0.6.0"
 runledger incident compare before.json after.json --expect-failure one-refund-per-order --out comparison --gate
 ```
 
 Open `comparison/report.html` for the rule outcomes or collect `comparison/junit.xml`
 in CI. To use your own canonical JSON exports, supply their paths and the rule
 that failed in the original. Reproduce the relevant test conditions when recording
-both runs. [Worked example](https://github.com/runledger/Runledger/blob/v0.5.1/examples/incident-compare/README.md) · [Website walkthrough](https://runledger.io/incident-replay#compare-captures)
+both runs. [Worked example](https://github.com/runledger/Runledger/blob/v0.6.0/examples/incident-compare/README.md) · [Website walkthrough](https://runledger.io/incident-replay#compare-captures)
 
 ## Verify a refund fix from a fresh install
 
 Run these commands in an empty directory with Python 3.9 or later:
 
 ```sh
-python -m pip install "runledger==0.5.1"
+python -m pip install "runledger==0.6.0"
 runledger incident verify-fix --out results
 ```
 
@@ -116,7 +121,7 @@ runledger incident verify-fix --agent-script my_agent.py --out candidate-results
 
 A crash, a skipped refund, or a duplicate refund fails the check. The built-in
 example runs locally without payment credentials or model API keys. Review the
-[refund workflow and adapter contract](https://github.com/runledger/Runledger/blob/v0.5.1/examples/incident-to-fix/README.md)
+[refund workflow and adapter contract](https://github.com/runledger/Runledger/blob/v0.6.0/examples/incident-to-fix/README.md)
 for the exact scenario mapping and outputs.
 
 ## Action scenarios and production incident replay
@@ -149,8 +154,8 @@ runledger incident promote sanitized/incident.json --to cases/refund-incident.js
 
 [Refund demo](https://runledger.io/refund-demo) ·
 [Incident replay demo](https://runledger.io/incident-replay) ·
-[Production import guide](https://github.com/runledger/Runledger/blob/v0.5.1/docs/production-incidents.md) ·
-[Support-agent guide](https://github.com/runledger/Runledger/blob/v0.5.1/docs/support-agent-pack.md)
+[Production import guide](https://github.com/runledger/Runledger/blob/v0.6.0/docs/production-incidents.md) ·
+[Support-agent guide](https://github.com/runledger/Runledger/blob/v0.6.0/docs/support-agent-pack.md)
 
 Review redacted bundles before sharing; custom fields may need additional
 redaction paths. Recorded effects are historical evidence from the exporter,
@@ -158,7 +163,7 @@ not simulated new provider actions. Replay freezes the JSONL tool boundary;
 independent model/network calls remain live. The public example is fictional.
 
 The wheel installs both commands. To run the included adapter examples, use the
-`v0.5.1` repository checkout or the optional [full source ZIP](https://runledger.io/templates/support-agent/runledger-scenario-source.zip);
+`v0.6.0` repository checkout or the optional [full source ZIP](https://runledger.io/templates/support-agent/runledger-scenario-source.zip);
 example files are not installed into your current folder by pip. A separate
 [portable support pack](https://runledger.io/templates/support-agent/runledger-support-agent.zip)
 runs with Python's standard library and no installation.
@@ -191,28 +196,28 @@ A passing run prints `PASS` and writes `runledger_out/demo/<run_id>/` (`summary.
 <table>
   <tr>
     <td width="72%" valign="top">
-      <img src="https://raw.githubusercontent.com/runledger/Runledger/v0.5.1/docs/assets/demo.gif" alt="Terminal demo: pip install runledger, runledger init, a replay that prints PASS, then a one-line edit that fails tool order" width="100%">
+      <img src="https://raw.githubusercontent.com/runledger/Runledger/v0.6.0/docs/assets/demo.gif" alt="Terminal demo: pip install runledger, runledger init, a replay that prints PASS, then a one-line edit that fails tool order" width="100%">
     </td>
     <td width="28%" valign="top">
-      <img src="https://raw.githubusercontent.com/runledger/Runledger/v0.5.1/docs/pr-failing-checks.png" alt="Pull request whose RunLedger check failed" width="100%">
+      <img src="https://raw.githubusercontent.com/runledger/Runledger/v0.6.0/docs/pr-failing-checks.png" alt="Pull request whose RunLedger check failed" width="100%">
     </td>
   </tr>
 </table>
 
 The edit in the demo replaces the `search_docs` tool call with a final output. Replay then prints `FAIL` for `call_order` (`expected: search_docs`, `observed: <none>`). The screenshot is that same kind of check failing on a pull request: https://github.com/ZackMitchell910/runledger-demo/pull/1
 
-The full workflow is in [GitHub Action](#github-action). `runledger/Runledger@v0.5.1` accepts a `baseline` input when you want to override `suite.yaml`.
+The full workflow is in [GitHub Action](#github-action). `runledger/Runledger@v0.6.0` accepts a `baseline` input when you want to override `suite.yaml`.
 
 Page copy for runledger.io lives in `docs/site-quickstart.md`.
 
 ## Examples
 
-[Pydantic AI](https://github.com/runledger/Runledger/blob/v0.5.1/examples/pydantic-ai/README.md) and [LangGraph](https://github.com/runledger/Runledger/blob/v0.5.1/examples/langgraph/README.md) each run a real framework agent whose tool calls go through the JSONL protocol. Replay uses a committed cassette and the framework's fake model, so those runs do not need an API key. A model call outside that protocol still runs live.
+[Pydantic AI](https://github.com/runledger/Runledger/blob/v0.6.0/examples/pydantic-ai/README.md) and [LangGraph](https://github.com/runledger/Runledger/blob/v0.6.0/examples/langgraph/README.md) each run a real framework agent whose tool calls go through the JSONL protocol. Replay uses a committed cassette and the framework's fake model, so those runs do not need an API key. A model call outside that protocol still runs live.
 
-Use Python 3.11 or later and a fresh virtual environment for each framework. Get the examples from `v0.5.1` and follow the installation and replay commands in the corresponding guide above.
+Use Python 3.11 or later and a fresh virtual environment for each framework. Get the examples from `v0.6.0` and follow the installation and replay commands in the corresponding guide above.
 
 ```bash
-git clone --branch v0.5.1 --depth 1 https://github.com/runledger/Runledger.git runledger-frameworks
+git clone --branch v0.6.0 --depth 1 https://github.com/runledger/Runledger.git runledger-frameworks
 cd runledger-frameworks
 ```
 
@@ -223,14 +228,14 @@ RunLedger includes `runledger doctor` for static setup checks and an optional re
 The wheel installs the CLI. To verify the self-contained Python example, check out the matching release and run the following commands.
 
 ```bash
-git clone --branch v0.5.1 --depth 1 https://github.com/runledger/Runledger.git runledger-examples
+git clone --branch v0.6.0 --depth 1 https://github.com/runledger/Runledger.git runledger-examples
 cd runledger-examples
-python -m pip install "runledger==0.5.1"
+python -m pip install "runledger==0.6.0"
 runledger doctor examples/verification --probe
 runledger verify examples/verification
 ```
 
-See [setup and regression verification](https://github.com/runledger/Runledger/blob/v0.5.1/docs/setup-verification.md) for plan format, expected failure matching, runtime limits, and CI evidence. `doctor` without `--probe` does not execute your agent. Execution probes use replay, which does not isolate independent model or network calls.
+See [setup and regression verification](https://github.com/runledger/Runledger/blob/v0.6.0/docs/setup-verification.md) for plan format, expected failure matching, runtime limits, and CI evidence. `doctor` without `--probe` does not execute your agent. Execution probes use replay, which does not isolate independent model or network calls.
 
 ## RunLedger vs DeepEval and promptfoo
 
@@ -255,13 +260,13 @@ The process exits non-zero when tool order, the output schema, or the tool-call 
 - zhongyu09/openchatbi - https://github.com/zhongyu09/openchatbi/pull/8
 - joshuaalpuerto/mcp-agent - https://github.com/joshuaalpuerto/mcp-agent/pull/3
 
-Try the [real mcp-agent integration](https://github.com/runledger/Runledger/blob/v0.5.1/docs/mcp-agent-guide.md): a pinned upstream agent, fixed model decisions, ten repeat replays, and three deliberate failures. It runs without API keys or live network calls. See the guide for its scope and upstream dependency limitations.
+Try the [real mcp-agent integration](https://github.com/runledger/Runledger/blob/v0.6.0/docs/mcp-agent-guide.md): a pinned upstream agent, fixed model decisions, ten repeat replays, and three deliberate failures. It runs without API keys or live network calls. See the guide for its scope and upstream dependency limitations.
 
-Details: [merged integrations](https://github.com/runledger/Runledger/blob/v0.5.1/docs/integrations.md). For structured feedback after testing, use the [developer trial guide](https://github.com/runledger/Runledger/blob/v0.5.1/docs/developer-trial.md).
+Details: [merged integrations](https://github.com/runledger/Runledger/blob/v0.6.0/docs/integrations.md). For structured feedback after testing, use the [developer trial guide](https://github.com/runledger/Runledger/blob/v0.6.0/docs/developer-trial.md).
 
 ## Why a run failed
 
-![RunLedger failure output](https://raw.githubusercontent.com/runledger/Runledger/v0.5.1/docs/pr-failure-log.png)
+![RunLedger failure output](https://raw.githubusercontent.com/runledger/Runledger/v0.6.0/docs/pr-failure-log.png)
 
 Artifacts are written to `runledger_out/<suite>/<run_id>/`:
 
@@ -483,17 +488,17 @@ jobs:
 
       - name: Run deterministic evals (replay)
         id: evals
-        uses: runledger/Runledger@v0.5.1
+        uses: runledger/Runledger@v0.6.0
         with:
           path: ./evals/demo
           mode: replay
-          package: runledger==0.5.1
+          package: runledger==0.6.0
 
       - name: Show the action result
         run: echo "result=${{ steps.evals.outputs.result }} exit=${{ steps.evals.outputs.exit-code }}"
 ```
 
-`runledger init` writes `.github/workflows/runledger.yml`, which installs the CLI and runs the suite with `--baseline`. The action above is the Marketplace entry in `action.yml` at `runledger/Runledger@v0.5.1`. It uploads `runledger_out/**` on success and on failure. The step sets `result`, `exit-code`, and `artifacts-path`, and you can pass `baseline:` to override `suite.yaml`. A failing run fails the job.
+`runledger init` writes `.github/workflows/runledger.yml`, which installs the CLI and runs the suite with `--baseline`. The action above is the Marketplace entry in `action.yml` at `runledger/Runledger@v0.6.0`. It uploads `runledger_out/**` on success and on failure. The step sets `result`, `exit-code`, and `artifacts-path`, and you can pass `baseline:` to override `suite.yaml`. A failing run fails the job.
 
 ---
 
@@ -522,7 +527,7 @@ jobs:
 - `docs/assertions.md` -- assertions, tool contracts, budgets
 - `docs/baselines.md` -- baselines, diffing, promotion
 - `docs/ci.md` -- CI setup with GitHub Actions
-- [Setup and regression verification](https://github.com/runledger/Runledger/blob/v0.5.1/docs/setup-verification.md) -- `doctor` and `verify` commands
+- [Setup and regression verification](https://github.com/runledger/Runledger/blob/v0.6.0/docs/setup-verification.md) -- `doctor` and `verify` commands
 - `docs/contracts.md` -- public contracts (YAML, protocol, artifacts)
 - `docs/troubleshooting.md` -- common errors and fixes
 

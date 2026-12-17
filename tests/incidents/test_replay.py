@@ -146,6 +146,16 @@ def test_positive_minimum_never_passes_for_empty_groups():
     assert evaluate_incident(data)["passed"] is False
 
 
+def test_replay_compares_recorded_effect_to_original_task_and_candidate_receipt(tmp_path):
+    data = incident()
+    del data["events"][1]  # Only the retry committed.
+    data["assertions"] = [{"id": "issued", "type": "effect_matches", "effect_type": "refund",
+                           "input_fields": ["order_id"], "output_fields": ["refund_id"]}]
+    result = replay_incident(data, command(tmp_path))
+    assert result["matched"] and result["observed"]["passed"]
+    assert result["observed"] == result["expected"]
+
+
 def test_identical_repeated_calls_consume_distinct_recorded_responses_once(tmp_path, monkeypatch):
     import runledger.tools.registry
 

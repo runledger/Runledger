@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.0] - 2026-12-16
+
+### Added
+
+- The opt-in `effect_matches` assertion checks that exactly one recorded business effect matches the requested input fields and the receipt returned by the agent. The check requires a complete effect ledger.
+- The [refund comparison](https://github.com/runledger/Runledger/tree/v0.6.0/examples/incident-compare) now checks the requested order, amount in cents, currency and refund ID. An incorrect amount, a different order or a missing receipt blocks the gate even when the refund count is one.
+- Existing 0.5 captures continue to use their original assertions.
+
 ## [0.5.1] - 2026-12-16
 
 ### Fixed
