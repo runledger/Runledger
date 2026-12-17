@@ -28,7 +28,10 @@ try {
   assert.equal(document.querySelector("#case-failure strong").textContent, hostile.failure_reason);
   assert.ok(document.querySelector("#meta").textContent.includes(data.summary.run.mode));
   assert.ok(document.querySelector("#kpis").textContent.includes(data.summary.aggregates.cases_pass));
-  assert.ok(document.querySelector("#case-metrics").textContent.includes(hostile.wall_ms));
+  const metrics = document.querySelector("#case-metrics");
+  assert.ok(metrics.textContent.includes(hostile.wall_ms));
+  assert.ok(metrics.textContent.includes(`Steps: ${hostile.steps}`));
+  assert.doesNotMatch(metrics.textContent, /Tokens in\/out|Cost USD/);
   assert.ok(document.querySelector("#case-meta").textContent.includes(hostile.assertions.failed));
   assert.equal(document.querySelectorAll("#trace-view .trace-event").length, 5);
   assert.deepEqual(
@@ -54,6 +57,7 @@ try {
   document.querySelector("#case-rows tr").click();
   assert.ok(document.querySelector("#case-meta").textContent.includes("safe-case"));
   assert.equal(document.querySelector("#case-failure strong").textContent, "None");
+  assert.doesNotMatch(metrics.textContent, /Tokens in\/out|Cost USD|Steps:/);
   assert.equal(document.querySelectorAll("#trace-view .trace-event").length, 1);
   clickFilter("#filters", "FAIL");
   document.querySelector("#case-rows tr").click();
