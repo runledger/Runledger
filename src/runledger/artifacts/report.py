@@ -417,15 +417,16 @@ def _load_run_log(run_path: Path) -> dict[str, list[dict[str, Any]]]:
     traces: dict[str, list[dict[str, Any]]] = {}
     if not run_path.is_file():
         return traces
-    for line in run_path.read_text(encoding="utf-8").splitlines():
-        if not line.strip():
-            continue
-        try:
-            event = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        case_id = str(event.get("case_id", "unknown"))
-        traces.setdefault(case_id, []).append(event)
+    with run_path.open(encoding="utf-8") as handle:
+        for line in handle:
+            if line.isspace():
+                continue
+            try:
+                event = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            case_id = str(event.get("case_id", "unknown"))
+            traces.setdefault(case_id, []).append(event)
     return traces
 
 
@@ -437,13 +438,15 @@ def write_report(
 ) -> Path:
     if run_log_path is None:
         run_log_path = run_dir / "run.jsonl"
-    traces = _load_run_log(run_log_path)
-    report_data = {
-        "summary": redact(summary),
-        "traces": redact(traces),
-    }
-    data_json = htmlsafe_json_dumps(report_data, ensure_ascii=False)
-    html = Template(_REPORT_TEMPLATE).render(data_json=data_json)
+    data_json = htmlsafe_json_dumps(
+        {
+            "summary": redact(summary, cache_keys=True),
+            "traces": redact(_load_run_log(run_log_path), cache_keys=True),
+        },
+        ensure_ascii=False,
+    )
+    html = Template(_REPORT_TEMPLATE).generate(data_json=data_json)
     report_path = run_dir / "report.html"
-    report_path.write_text(html, encoding="utf-8")
+    with report_path.open("w", encoding="utf-8") as handle:
+        handle.writelines(html)
     return report_path

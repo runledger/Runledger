@@ -113,3 +113,23 @@ def test_report_displays_untrusted_text_and_preserves_filters(tmp_path: Path) ->
         check=False,
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_report_preserves_jsonl_records_and_redacts_interleaved_cases(tmp_path: Path) -> None:
+    text = "one\u0085two\u2028three\u2029four"
+    first = {"case_id": "a", "type": "tool_call", "args": {"query": text, "api_key": "first"}}
+    hidden = {"case_id": "auth-token", "type": "tool_call", "args": {"query": "hidden"}}
+    last = {"case_id": "a", "type": "tool_call", "args": {"query": "other", "api_key": "last"}}
+    lines = [json.dumps(first, ensure_ascii=False), " ", json.dumps(hidden), "{", json.dumps(last)]
+    (tmp_path / "run.jsonl").write_bytes("\r\n".join(lines).encode("utf-8"))
+
+    report = write_report(tmp_path, summary={})
+    parser = ScriptParser()
+    parser.feed(report.read_text(encoding="utf-8"))
+    traces = json.loads("".join(parser.data))["traces"]
+
+    assert traces["auth-token"] == "[REDACTED]"
+    assert [event["args"] for event in traces["a"]] == [
+        {"query": text, "api_key": "[REDACTED]"},
+        {"query": "other", "api_key": "[REDACTED]"},
+    ]
